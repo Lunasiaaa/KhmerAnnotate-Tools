@@ -1,32 +1,63 @@
 # Word lists for checker/label_checker.py, taken from
-# guidelines/annotation_guideline_v1.md. The guideline lead can edit them:
-# one quoted word per item, separated by commas. Lines starting with # are
-# comments. Spelling differences in how Khmer is typed do not matter: words
-# are normalised the same way as the cleaner does before comparing.
+# guidelines/annotation_guideline_v2.md (v2.1). The guideline lead can edit
+# them: one quoted word per item, separated by commas. Lines starting with #
+# are comments. Spelling differences in how Khmer is typed do not matter:
+# words are normalised the same way as the cleaner does before comparing.
 
 # Labels allowed in the corpus.
 labels = ["PER", "LOC", "ORG"]
 
-# 4.1 Titles and honorifics: a PER span must not start with one of these.
+# 4.1 Titles, honorifics and roles: a PER span must not start with one of these.
 titles = [
   "លោក", "លោកស្រី", "អ្នកស្រី", "កញ្ញា", "ឯកឧត្តម", "សម្តេច", "សម្តេចតេជោ",
   "សម្តេចមហាបវរធិបតី", "លោកជំទាវ", "ព្រះករុណា", "ព្រះបាទសម្តេចព្រះបរមនាថ",
-  "បណ្ឌិត", "វេជ្ជបណ្ឌិត", "នាយករដ្ឋមន្ត្រី", "រដ្ឋមន្ត្រី", "ប្រធាន",
-  "ប្រធានាធិបតី", "អភិបាល",
+  "ព្រះតេជគុណ", "បណ្ឌិត", "វេជ្ជបណ្ឌិត", "នាយករដ្ឋមន្ត្រី", "រដ្ឋមន្ត្រី", "ប្រធាន",
+  "ប្រធានាធិបតី", "អភិបាល", "អ្នកនាំពាក្យ", "ឯកអគ្គរដ្ឋទូត",
 ]
 
 # 4.2 Location type words: a LOC span must not start with one of these ...
 location_type_words = [
-  "ប្រទេស", "ខេត្ត", "ក្រុង", "ទីក្រុង", "ស្រុក", "ខណ្ឌ", "ឃុំ", "សង្កាត់", "ភូមិ", "ទន្លេ",
+  "ប្រទេស", "ខេត្ត", "ក្រុង", "ទីក្រុង", "រាជធានី", "ស្រុក", "ខណ្ឌ", "ឃុំ", "សង្កាត់",
+  "ភូមិ", "ទន្លេ",
 ]
-# ... unless the name is not used without the type word (exceptions).
-location_exceptions = ["ទន្លេសាប"]
+# ... unless the name is not used without the type word, or the word is part
+# of a country's own name (4.2 exceptions).
+location_exceptions = ["ទន្លេសាប", "សហរដ្ឋអាមេរិក"]
 
 # 4.3 Organization type words belong INSIDE an ORG span: flag ORG spans where
-# one of these is the word just before the span.
+# one of these is the word just before the span. Before a Latin-script name
+# this is only a review item, because 4.7 lets a description stay outside.
 org_type_words = [
   "ក្រសួង", "គណបក្ស", "ក្រុមហ៊ុន", "អង្គការ", "ធនាគារ", "សាកលវិទ្យាល័យ", "តុលាការ",
 ]
 
 # 3.2 Punctuation and quotation marks that must not be at the edge of a span.
 edge_punctuation = ["«", "»", "\"", "“", "”", "'", "(", ")", "[", "]", "។", "៕", "៖", ",", "!", "?", ":", "-"]
+
+# 6 Never label these: a span that is ONLY one of these words is an error.
+never_label = [
+  # pronouns and generic references
+  "គាត់", "យើង", "ខ្ញុំ", "លោក", "ប្រជាពលរដ្ឋ", "ជនរងគ្រោះ", "អ្នករិះគន់",
+  "អង្គការក្រៅរដ្ឋាភិបាល", "ក្រុមហ៊ុន", "ក្រសួង", "រដ្ឋាភិបាល", "អាជ្ញាធរ", "អន្តរជាតិ",
+  # titles and roles without a name
+  "នាយករដ្ឋមន្ត្រី", "រដ្ឋមន្ត្រី", "ចៅក្រម", "ព្រះសង្ឃ", "ឯកអគ្គរដ្ឋទូត",
+  # abstract nouns
+  "បរិស្ថាន", "សេដ្ឋកិច្ច", "នយោបាយ",
+  # nationalities, languages, religions
+  "ខ្មែរ", "អាមេរិកាំង", "ព្រះពុទ្ធសាសនា",
+  # directions and unnamed areas
+  "ភាគខាងជើង", "តាមព្រំដែន",
+  # a type of body, not one body (5.3)
+  "ក្រុមប្រឹក្សាឃុំសង្កាត់",
+]
+
+# 5.1 exception 2: a name right after one of these words is part of a
+# currency, language or nationality word and gets no label. Such occurrences
+# are not counted by the "inconsistent" and "unlabelled_repeat" checks.
+no_label_before = ["ភាសា", "ជនជាតិ", "សញ្ជាតិ", "ដុល្លារ"]
+
+# 5.3 Names with a fixed label: when labelled, they must get this label.
+# A final full stop is ignored ("អ.ស.ប." = "អ.ស.ប"); Latin is compared
+# without case.
+[fixed_labels]
+ORG = ["VOA", "វីអូអេ", "ខ្មែរក្រហម", "អ.ស.ប"]

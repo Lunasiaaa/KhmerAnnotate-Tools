@@ -244,8 +244,10 @@ class LabelCheckerTests(unittest.TestCase):
     def test_each_mistake_flagged_once(self):
         docs = [read_export(F / "annotator_B.tsv"), read_export(F / "annotator_A.tsv")]
         rows = label_checker.check_documents(docs, self.rules)
+        # v2.1 adds "capital" (រាជធានី) to the type words, so B's span of only that word is caught too
         self.assertEqual(sorted(r["check"] for r in rows),
-                         ["inconsistent", "location_type", "org_type", "punctuation", "title"])
+                         ["inconsistent", "location_type", "location_type", "org_type", "punctuation", "title"])
+        self.assertTrue(all(r["severity"] == "error" for r in rows))
         self.assertFalse(any("ទន្លេសាប" in r["span"] for r in rows))  # listed exception
 
     def test_glued_and_differently_typed_words(self):
@@ -253,6 +255,147 @@ class LabelCheckerTests(unittest.TestCase):
         self.assertIsNone(label_checker.starts_with_word("លោកា", self.rules["titles"]))  # same letters, other word
         rules = dict(self.rules, titles=[label_checker.norm("សម្ដេច")])  # typed with subscript DA
         self.assertIsNotNone(label_checker.starts_with_word("សម្តេច", rules["titles"]))
+
+
+def doc_of(*sentences) -> "Document":
+    """A made-up document. Each sentence is a list of (token, tag) pairs."""
+    from checker.ner_io import Document, Sentence
+    return Document(Path("made_up.tsv"), "tsv3", [
+        Sentence([t for t, _ in s], [g for _, g in s], sent_id=f"mu-{i:02d}", index=i)
+        for i, s in enumerate(sentences)])
+
+
+def name(words: str, label: str) -> list[tuple[str, str]]:
+    """Tokens of one span: 'w1 w2' -> [(w1, B-X), (w2, I-X)]."""
+    parts = words.split()
+    return [(parts[0], f"B-{label}")] + [(w, f"I-{label}") for w in parts[1:]]
+
+
+def plain(words: str) -> list[tuple[str, str]]:
+    return [(w, "O") for w in words.split()]
+
+
+class LabelCheckerV21Tests(unittest.TestCase):
+    """Guideline v2.1 checks, on made-up sentences."""
+
+    rules = label_checker.load_rules()
+
+    def run_checks(self, *sentences):
+        return label_checker.check_documents([doc_of(*sentences)], self.rules)
+
+    def checks(self, *sentences):
+        return sorted((r["check"], r["severity"]) for r in self.run_checks(*sentences))
+
+    # 1. word lists
+    def test_v2_titles_flagged(self):  # x1 from the sanity test
+        for title in ("ព្រះតេជគុណ", "អ្នកនាំពាក្យ", "ឯកអគ្គរដ្ឋទូត"):
+            with self.subTest(title=title):
+                self.assertEqual(self.checks(name(f"{title} សុខ ចាន់", "PER") + plain("មកដល់ ។")),
+                                 [("title", "error")])
+
+    def test_full_v2_title_list(self):
+        v2 = ["លោក", "លោកស្រី", "អ្នកស្រី", "កញ្ញា", "ឯកឧត្តម", "សម្តេច", "សម្តេចតេជោ", "លោកជំទាវ",
+              "ព្រះករុណា", "ព្រះតេជគុណ", "បណ្ឌិត", "វេជ្ជបណ្ឌិត", "នាយករដ្ឋមន្ត្រី", "រដ្ឋមន្ត្រី", "ប្រធាន",
+              "អភិបាល", "អ្នកនាំពាក្យ", "ឯកអគ្គរដ្ឋទូត"]
+        self.assertEqual([t for t in v2 if label_checker.norm(t) not in self.rules["titles"]], [])
+
+    def test_capital_type_word_flagged(self):  # x2 from the sanity test
+        self.assertEqual(self.checks(name("រាជធានី ភ្នំពេញ", "LOC") + plain("ស្អាត ។")),
+                         [("location_type", "error")])
+
+    def test_full_v2_location_type_list(self):
+        v2 = ["ប្រទេស", "ខេត្ត", "ក្រុង", "ទីក្រុង", "រាជធានី", "ស្រុក", "ខណ្ឌ", "ឃុំ", "សង្កាត់", "ភូមិ", "ទន្លេ"]
+        self.assertEqual([w for w in v2 if label_checker.norm(w) not in self.rules["location_type_words"]], [])
+
+    def test_location_exceptions_listed_and_not_flagged(self):
+        for word in ("ទន្លេសាប", "សហរដ្ឋអាមេរិក"):
+            self.assertIn(label_checker.norm(word), self.rules["location_exceptions"])
+        self.assertEqual(self.checks(name("ទន្លេសាប", "LOC") + plain("ធំ ។")), [])
+        self.assertEqual(self.checks(name("ទន្លេ សាប", "LOC") + plain("ធំ ។")), [])
+        self.assertEqual(self.checks(name("សហរដ្ឋអាមេរិក", "LOC") + plain("ធំ ។")), [])
+
+    # 2. inconsistent is an error; allowed cases not counted
+    def test_inconsistent_is_error(self):
+        rows = self.run_checks(name("ថៃ", "ORG") + plain("បោះឆ្នោត ។"), plain("ទៅ") + name("ថៃ", "LOC") + plain("។"))
+        self.assertEqual([(r["check"], r["severity"]) for r in rows], [("inconsistent", "error")])
+        self.assertNotIn("review", rows[0]["detail"])
+
+    def test_help_has_no_v1_role_wording(self):
+        self.assertNotIn("differ by role", label_checker.__doc__)
+        self.assertNotIn("review only", label_checker.__doc__)
+
+    def test_name_inside_longer_org_span_not_inconsistent(self):
+        self.assertEqual(self.checks(name("ធនាគារជាតិនៃ កម្ពុជា", "ORG") + plain("និង") + name("កម្ពុជា", "LOC")
+                                     + plain("។")), [])
+
+    def test_name_after_currency_language_nationality_word_not_counted(self):
+        for word in ("ភាសា", "ជនជាតិ", "សញ្ជាតិ", "ដុល្លារ"):
+            with self.subTest(word=word):
+                # labelled LOC elsewhere, unlabelled after the word in the same sentence: no flag
+                self.assertEqual(self.checks(name("ថៃ", "LOC") + plain(f"ប្រើ {word} ថៃ ។")), [])
+                # labelled ORG after the word in another sentence: not counted as inconsistent
+                self.assertEqual(self.checks(name("ថៃ", "LOC") + plain("។"),
+                                             plain(word) + name("ថៃ", "ORG") + plain("។")), [])
+
+    # 3. 4.7: Latin-script ORG after an org type word is review, Khmer stays an error
+    def test_org_type_before_latin_name_is_review(self):
+        rows = self.run_checks(plain("ក្រុមហ៊ុន") + name("Apple", "ORG") + plain("លក់ ។"))
+        self.assertEqual([(r["check"], r["severity"]) for r in rows], [("org_type", "review")])
+        self.assertTrue(rows[0]["detail"].startswith("review (4.7)"))
+
+    def test_org_type_before_khmer_name_is_error(self):
+        self.assertEqual(self.checks(plain("ក្រសួង") + name("សុខាភិបាល", "ORG") + plain("។")),
+                         [("org_type", "error")])
+
+    # 4a. never-label spans
+    def test_never_label_word_alone(self):
+        for word in ("គាត់", "លោក", "ក្រុមហ៊ុន", "ក្រសួង", "រដ្ឋាភិបាល", "អាជ្ញាធរ", "អន្តរជាតិ", "ខ្មែរ"):
+            with self.subTest(word=word):
+                self.assertIn(("never_label", "error"), self.checks(name(word, "ORG") + plain("និយាយ ។")))
+
+    def test_never_label_word_inside_a_name_is_fine(self):
+        self.assertEqual(self.checks(name("ក្រុមហ៊ុន ABC", "ORG") + plain("។")), [])
+        self.assertEqual(self.checks(name("ខ្មែរក្រហម", "ORG") + plain("។")), [])
+
+    # 4b. unlabelled repeat in the same sentence
+    def test_unlabelled_repeat(self):
+        rows = self.run_checks(name("ថៃ", "LOC") + plain("និង ថៃ ។"))
+        self.assertEqual([(r["check"], r["detail"]) for r in rows],
+                         [("unlabelled_repeat", "also appears unlabelled at word 3 (3.1)")])
+
+    def test_repeat_labelled_or_glued_is_fine(self):
+        self.assertEqual(self.checks(name("ថៃ", "LOC") + plain("និង") + name("ថៃ", "LOC") + plain("។")), [])
+        self.assertEqual(self.checks(name("ថៃ", "LOC") + plain("និង ម្ហូបថៃ ។")), [])  # glued: another word
+
+    def test_repeat_inside_another_span_is_fine(self):
+        self.assertEqual(self.checks(name("កម្ពុជា", "LOC") + plain("និង") + name("ធនាគារជាតិនៃ កម្ពុជា", "ORG")
+                                     + plain("។")), [])
+
+    def test_multi_word_repeat(self):
+        rows = self.run_checks(name("Mark Harmon", "PER") + plain("ជួប Mark Harmon ។"))
+        self.assertEqual([r["check"] for r in rows], ["unlabelled_repeat"])
+
+    # 4c. fixed labels
+    def test_fixed_labels(self):
+        for word in ("VOA", "វីអូអេ", "ខ្មែរក្រហម", "អ.ស.ប", "អ.ស.ប."):
+            with self.subTest(word=word):
+                self.assertEqual(self.checks(name(word, "LOC") + plain("។")), [("fixed_label", "error")])
+                self.assertEqual(self.checks(name(word, "ORG") + plain("។")), [])
+        self.assertEqual(self.checks(name("voa", "PER") + plain("។")), [("fixed_label", "error")])
+
+    def test_cli_counts_errors_and_reviews(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write(tmp, "made_up.tsv", TSV_HEAD
+                         + "#Sentence.id=mu-01\n#Text=ក្រុមហ៊ុន Apple លក់\n"
+                         + "1-1\t0-9\tក្រុមហ៊ុន\t_\t_\t\n1-2\t10-15\tApple\t*\tORG\t\n1-3\t16-19\tលក់\t_\t_\t\n\n")
+            out = Path(tmp) / "out.csv"
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                self.assertEqual(label_checker.main([str(path), "--out", str(out)]), 0)
+            self.assertRegex(buf.getvalue(), r"org_type\s+0\s+1")
+            with out.open(encoding="utf-8-sig") as stream:
+                rows = list(csv.DictReader(stream))
+            self.assertEqual([(r["check"], r["severity"]) for r in rows], [("org_type", "review")])
 
 
 class PlanTests(unittest.TestCase):

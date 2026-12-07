@@ -205,6 +205,13 @@ Done:
   0.64, token kappa 0.76, 63 disagreements (missed 24, extra 8, boundary 17,
   label 14). Reports in `reports/` (gitignored).
 - `exports/` added to `.gitignore` (2026-12-04).
+- Label checker on guideline v2.1 (2026-12-08): word lists synced (v2
+  titles, រាជធានី, exceptions ទន្លេសាប and សហរដ្ឋអាមេរិក); "inconsistent" is
+  an error (not counted: names inside a longer span or after
+  ភាសា/ជនជាតិ/សញ្ជាតិ/ដុល្លារ); org type word before a Latin-script ORG is
+  "review (4.7)"; new checks never_label (§6), unlabelled_repeat (3.1),
+  fixed_label (5.3). CSV has a `severity` column. Known gap: a nationality
+  word glued to another word (e.g. "man-nationality" + name) is not skipped.
 - `baseline/` (2026-12-04, merged to main): XLM-RoBERTa NER pipeline
   (`data.py`, `metrics.py`, `train_xlmr.py`, `evaluate.py`, `predict.py`,
   `requirements-baseline.txt`, `README.md`). Reads WebAnno TSV 3, CoNLL-2002

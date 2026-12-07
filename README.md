@@ -454,12 +454,17 @@ python checker/agreement.py exports/ann1 exports/ann2 --source data/samples/ince
 
 ### Check labels against the guideline
 
-Flags PER spans that start with a title (លោក, ឯកឧត្តម, …), LOC spans that
-start with a location type word (ខេត្ត, ប្រទេស, …; except ទន្លេសាប), ORG
-spans with an organization type word (ក្រសួង, គណបក្ស, …) just outside, spans
-with quotes or punctuation at their edges, and strings labelled differently
-in different places (for review only). The word lists are in
-`checker/label_rules.toml`; the guideline lead can edit them.
+Follows guideline v2.1. Flags PER spans that start with a title (លោក,
+ឯកឧត្តម, …), LOC spans that start with a location type word (ខេត្ត, ប្រទេស,
+…; except ទន្លេសាប and សហរដ្ឋអាមេរិក), ORG spans with an organization type
+word (ក្រសួង, គណបក្ស, …) just outside, spans with quotes or punctuation at
+their edges, spans that are only a never-label word (គាត់, ក្រុមហ៊ុន, …),
+names with a fixed label that got another one (VOA, ខ្មែរក្រហម, …), a
+labelled name that also appears unlabelled in the same sentence, and the same
+name labelled differently in different places. Each row is an error, except an
+organization type word just before a Latin-script name, which is only marked
+"review" (guideline 4.7). The word lists are in `checker/label_rules.toml`;
+the guideline lead can edit them.
 
 ```powershell
 python checker/label_checker.py exports/ann1 exports/ann2 --source data/samples/inception --out reports/label_check.csv
