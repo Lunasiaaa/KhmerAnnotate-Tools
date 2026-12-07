@@ -1,6 +1,6 @@
 # KhmerAnnotate Annotation Guideline v2
 
-**Status:** v2, after the pilot round. Use this version for main labelling. Changes from v1 are listed in Section 9.
+**Status:** v2.1. Rules unchanged from v2 except the 4.7 exception (added 5 Dec 2026). See Section 10 for the change log.
 
 ## 1. Overview
 
@@ -8,7 +8,7 @@ This guideline defines how named entities are annotated in the KhmerAnnotate cor
 
 - **Data:** VOA Khmer sentences, pre-segmented into words: a 60-sentence pilot (done) and a 2,000-sentence main set in 40 files of 50 sentences.
 - **Tool:** INCEpTION. Annotators select a span (the words that make up a name) and assign one label. Shortcut keys: `1` = PER, `2` = LOC, `3` = ORG.
-- **Scheme:** flat (non-nested), word-level NER, exported as IOB2 tags. `B-` marks the first word of a name, `I-` each following word of the same name, and `O` every word outside a name.
+- **Scheme:** flat (non-nested), word-level NER. Annotators mark spans in INCEpTION; the export (WebAnno TSV 3) is converted to IOB2 tags for the final dataset. `B-` marks the first word of a name, `I-` each following word of the same name, and `O` every word outside a name.
 - **Consistency:** two annotators labeling the same sentence should produce the same result. Where these rules do not decide a case, annotators make a best guess and move on (Section 8).
 
 **Basis.** These rules follow the [Universal NER (UNER) annotation guidelines](https://www.universalner.org/guidelines/) (Mayhew et al., 2024). Rules marked *(Khmer addition)* or *(project decision)* are specific to this project.
@@ -257,10 +257,10 @@ Notation: `[span]LABEL` marks an annotated span; all text outside brackets is `O
 
 ## 8. Annotation procedure
 
-- **Warm-up first.** Label the first 10 sentences of your first file, send "first 10 done" in the team chat, and wait for a quick check from the project lead or guideline lead before continuing. Corrections are posted in the group chat so everyone learns from them.
+- **Warm-up (done 4 Dec 2026).** Annotators who did not take part in the pilot labelled a separate 10-sentence warm-up document (31 names) before main labelling. Labels were compared with an answer key and common mistakes were posted to the team chat.
 - **Only your own files.** Label the files listed for you in the assignment table. Labels are private per person, so double-labeled files stay independent.
 - **Independent annotation.** Do not view or discuss another annotator's labels for the same document.
-- **Translation is allowed; label advice is not.** You may translate a sentence or look up what a name refers to. You may not ask a teammate or an AI tool which label to use.
+- **Facts are allowed; label advice is not.** You may translate a sentence or look up facts about a name (what it is, its full official name, what an acronym stands for). You may not ask a teammate or an AI tool which label or span to use. Do not read the source article (3.8).
 - **Never leave a sentence blank.** Label the names you are sure of, make a best guess for the rest, and move on.
 - **Segmentation errors.** Where a token boundary prevents a correct span, label as closely as possible and move on.
 - **Questions** that block you can go to the shared team channel, so everyone gets the same answer.
@@ -280,4 +280,14 @@ Notation: `[span]LABEL` marks an annotated span; all text outside brackets is `O
 | Named body or generic word | 4 | Government, parliament, senate, councils (5.3) |
 | Individual slips | 10 | Warm-up round; never leave a sentence blank (8) |
 
+**Warm-up.** Four annotators labelled the 10-sentence warm-up. Span F1 against the answer key averaged 0.87 (range 0.80–0.97). PER was near-perfect; most errors were missed ORG names (party names, VOA, Khmer Rouge) and generic words labelled as names. The 4.7 exception (type word that is part of the real name) was added after the warm-up.
+
 **Note for the report:** the second pilot annotator was the project lead. Choosing "label by type" over v1's role test trades some semantic detail (a country acting as a government) for consistency across six annotators.
+
+## 10. Change log
+
+| Date | Version | Change |
+|---|---|---|
+| 4 Dec 2026 | v2 | Released after the pilot (Section 9) |
+| 5 Dec 2026 | v2 | 4.7 exception: type word that is part of the real name stays inside the span |
+| 7 Dec 2026 | v2.1 | Wording only: export vs IOB2 (1), warm-up and facts-vs-labels (8), warm-up results (9) |
