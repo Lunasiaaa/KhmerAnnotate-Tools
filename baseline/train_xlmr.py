@@ -25,10 +25,12 @@ Examples (run from the repository root):
 from __future__ import annotations
 
 import argparse
+import csv
 import inspect
 import json
 import random
 import sys
+import time
 from pathlib import Path
 from typing import Any, Iterable, Sequence
 
@@ -55,8 +57,17 @@ from baseline.metrics import (
     analyze_errors,
     compute_ner_metrics,
     format_metrics_table,
+    seqeval_metrics,
     write_error_report_html,
 )
+
+ERROR_TYPE_NAMES = {
+    "missed": "missed",
+    "spurious": "spurious",
+    "type_error": "wrong type",
+    "boundary_error": "wrong boundary",
+    "boundary_and_type_error": "wrong boundary",
+}
 
 
 def set_global_seed(seed: int) -> None:
@@ -185,13 +196,23 @@ def _build_training_args(
         "report_to": "none",
     }
 
+    # transformers 5.x dropped warmup_ratio; its warmup_steps takes a float in
+    # [0, 1) as a ratio of the total steps, so the warmup stays the same.
+    if "warmup_ratio" not in params and 0 < args.warmup_ratio < 1:
+        kwargs["warmup_steps"] = float(args.warmup_ratio)
+        del kwargs["warmup_ratio"]
+
     if "eval_strategy" in params:
         kwargs["eval_strategy"] = "epoch"
     else:
         kwargs["evaluation_strategy"] = "epoch"
 
-    # Drop any argument unsupported by an older/newer transformers version.
+    # Drop any argument unsupported by an older/newer transformers version,
+    # and say so: a silently dropped setting would change the run.
     supported_kwargs = {k: v for k, v in kwargs.items() if k in params}
+    dropped = sorted(set(kwargs) - set(supported_kwargs) - {"eval_strategy", "evaluation_strategy"})
+    if dropped:
+        print(f"  ! TrainingArguments in this transformers version ignores: {', '.join(dropped)}")
     return TrainingArguments(**supported_kwargs)
 
 
@@ -261,6 +282,66 @@ def predict_split(
     return word_predictions, total_truncated_words
 
 
+def write_test_errors_csv(errors: dict[str, Any], path: Path) -> None:
+    """One row per wrong span: sent_id, gold span, predicted span, error type."""
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow([
+            "sent_id", "gold_span", "gold_label", "gold_words",
+            "predicted_span", "predicted_label", "predicted_words", "error_type", "note",
+        ])
+        for example in errors["error_examples"]:
+            for err in example["errors"]:
+                category = err["category"]
+                writer.writerow([
+                    example["sent_id"],
+                    err["gold_text"],
+                    err["gold_type"] if err["gold_text"] else "",
+                    err.get("gold_words", ""),
+                    err["pred_text"],
+                    err["pred_type"] if err["pred_text"] else "",
+                    err.get("pred_words", ""),
+                    ERROR_TYPE_NAMES.get(category, category),
+                    "type also wrong" if category == "boundary_and_type_error" else "",
+                ])
+
+
+def write_dev_f1_per_epoch(history: Sequence[dict[str, Any]], path: Path) -> None:
+    columns = ["epoch", "loss", "eval_loss", "eval_precision", "eval_recall", "eval_f1",
+               "eval_per_f1", "eval_loc_f1", "eval_org_f1"]
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["epoch", "train_loss", "dev_loss", "dev_precision", "dev_recall", "dev_f1",
+                         "dev_PER_f1", "dev_LOC_f1", "dev_ORG_f1"])
+        for row in history:
+            if "eval_f1" in row:
+                writer.writerow([row.get(c, "") for c in columns])
+
+
+def results_markdown(payload: dict[str, Any], *, test_sents: int, dev_sents: int) -> str:
+    """Per-type results table (test and dev) for one run."""
+    hp = payload["hyperparameters"]
+    lines = [
+        f"# {hp['model_name']}, seed {hp['seed']}",
+        "",
+        f"Metric: {payload['metric']}. Checkpoint: best dev F1 "
+        f"(epoch {payload['best_epoch']}, dev F1 {payload['best_dev_f1']}), test evaluated once.",
+        "",
+    ]
+    for name, count in (("test", test_sents), ("dev", dev_sents)):
+        metrics = payload.get(name)
+        if not metrics:
+            continue
+        lines += [f"## {name} ({count} sentences)", "",
+                  "| type | precision | recall | F1 | support |", "|---|---:|---:|---:|---:|"]
+        for etype, stats in metrics["per_entity"].items():
+            lines.append(f"| {etype} | {stats['precision']:.4f} | {stats['recall']:.4f} | "
+                         f"{stats['f1']:.4f} | {stats['support']} |")
+        o = metrics["overall"]
+        lines += [f"| micro avg | {o['precision']:.4f} | {o['recall']:.4f} | {o['f1']:.4f} | {o['support']} |", ""]
+    return "\n".join(lines) + "\n"
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Fine-tune XLM-RoBERTa (or mDeBERTa-v3) for Khmer NER on CoNLL-2002 data.",
@@ -301,6 +382,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-grad-norm", type=float, default=1.0)
     parser.add_argument("--early-stopping-patience", type=int, default=3)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--limit-train",
+        type=int,
+        default=0,
+        help="use only the first N training sentences (smoke tests); 0 = all",
+    )
     parser.add_argument("--label-all-tokens", action="store_true")
     parser.add_argument("--no-fp16", action="store_true", help="disable mixed precision even on CUDA")
     parser.add_argument("--repair-bio", action="store_true", help="convert orphan I-X predictions to B-X")
@@ -319,6 +406,8 @@ def main(argv: Iterable[str] | None = None) -> int:
     set_global_seed(args.seed)
 
     train_sents, dev_sents, test_sents = _load_splits(args)
+    if args.limit_train > 0:
+        train_sents = train_sents[: args.limit_train]
     if not train_sents or not dev_sents:
         raise SystemExit("Both train and dev splits must contain at least 1 sentence.")
 
@@ -445,7 +534,7 @@ def main(argv: Iterable[str] | None = None) -> int:
             true_sequences.append(sent_true)
             pred_sequences.append(sent_pred)
 
-        metrics = compute_ner_metrics(true_sequences, pred_sequences)
+        metrics = seqeval_metrics(true_sequences, pred_sequences)
         overall = metrics["overall"]
         result = {
             "precision": float(overall["precision"]),
@@ -483,7 +572,9 @@ def main(argv: Iterable[str] | None = None) -> int:
         trainer_kwargs["tokenizer"] = tokenizer
 
     trainer = Trainer(**trainer_kwargs)
+    start_time = time.time()
     trainer.train()
+    train_seconds = round(time.time() - start_time, 1)
 
     best_dir = args.output_dir / "best_model"
     trainer.save_model(str(best_dir))
@@ -498,8 +589,8 @@ def main(argv: Iterable[str] | None = None) -> int:
     dev_preds, dev_pred_trunc = predict_split(
         trainer, dev_encoded, dev_sents, repair_bio=args.repair_bio
     )
-    dev_metrics = compute_ner_metrics([s.tags for s in dev_sents], dev_preds)
-    dev_errors = analyze_errors(dev_sents, dev_preds)
+    dev_metrics = seqeval_metrics([s.tags for s in dev_sents], dev_preds)
+    dev_errors = analyze_errors(dev_sents, dev_preds, strict_iob2=True)
     write_conll(dev_sents, args.output_dir / "dev_predictions.conll", predicted_tags=dev_preds)
     write_error_report_html(
         dev_metrics,
@@ -516,8 +607,9 @@ def main(argv: Iterable[str] | None = None) -> int:
         test_preds, test_pred_trunc = predict_split(
             trainer, test_encoded, test_sents, repair_bio=args.repair_bio
         )
-        test_metrics = compute_ner_metrics([s.tags for s in test_sents], test_preds)
-        test_errors = analyze_errors(test_sents, test_preds)
+        test_metrics = seqeval_metrics([s.tags for s in test_sents], test_preds)
+        test_errors = analyze_errors(test_sents, test_preds, strict_iob2=True)
+        write_test_errors_csv(test_errors, args.output_dir / "test_errors.csv")
         write_conll(test_sents, args.output_dir / "test_predictions.conll", predicted_tags=test_preds)
         (args.output_dir / "test_metrics.json").write_text(
             json.dumps(
@@ -535,6 +627,57 @@ def main(argv: Iterable[str] | None = None) -> int:
         )
         print("\nTest evaluation (word-level exact spans):")
         print(format_metrics_table(test_metrics))
+
+    best_f1 = trainer.state.best_metric
+    best_epoch = next(
+        (row["epoch"] for row in history if "eval_f1" in row and best_f1 is not None
+         and abs(row["eval_f1"] - best_f1) < 1e-6),
+        None,
+    )
+    write_dev_f1_per_epoch(history, args.output_dir / "dev_f1_per_epoch.csv")
+    hyperparameters = {
+        "model_name": args.model_name,
+        "max_length": args.max_length,
+        "epochs": args.epochs,
+        "batch_size": args.batch_size,
+        "eval_batch_size": args.eval_batch_size,
+        "grad_accum": args.grad_accum,
+        "learning_rate": args.learning_rate,
+        "lr_scheduler": str(training_args.lr_scheduler_type),
+        "optimizer": str(training_args.optim),
+        "weight_decay": args.weight_decay,
+        "warmup_ratio": args.warmup_ratio,
+        "max_grad_norm": args.max_grad_norm,
+        "early_stopping_patience": args.early_stopping_patience,
+        "label_all_tokens": args.label_all_tokens,
+        "repair_bio": args.repair_bio,
+        "fp16": use_fp16,
+        "seed": args.seed,
+        "limit_train": args.limit_train,
+        "checkpoint_selection": "best dev micro F1 (seqeval strict IOB2), evaluated every epoch",
+    }
+    import transformers as _transformers
+
+    metrics_payload = {
+        "metric": "span-level precision/recall/F1, seqeval strict IOB2; overall = micro average",
+        "best_epoch": best_epoch,
+        "best_dev_f1": best_f1,
+        "epochs_run": max((row["epoch"] for row in history), default=0),
+        "train_seconds": train_seconds,
+        "device": device_label,
+        "versions": {"torch": torch.__version__, "transformers": _transformers.__version__},
+        "hyperparameters": hyperparameters,
+        "dev": dev_metrics,
+        "test": test_metrics,
+        "test_error_counts": test_errors["counts"] if test_sents else None,
+    }
+    (args.output_dir / "metrics.json").write_text(
+        json.dumps(metrics_payload, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    (args.output_dir / "results.md").write_text(
+        results_markdown(metrics_payload, test_sents=len(test_sents), dev_sents=len(dev_sents)),
+        encoding="utf-8",
+    )
 
     summary_payload = {
         "model_name": args.model_name,

@@ -152,6 +152,54 @@ def compute_ner_metrics(
     }
 
 
+def seqeval_metrics(
+    y_true: Sequence[Sequence[str]],
+    y_pred: Sequence[Sequence[str]],
+    *,
+    entity_types: Sequence[str] = ENTITY_TYPES,
+) -> dict[str, Any]:
+    """Span-level P/R/F1 with seqeval in strict IOB2 mode (the reported metric).
+
+    Strict mode counts a span only if it starts with ``B-X`` and continues with
+    ``I-X``; an orphan ``I-X`` is not an entity. Returns the same structure as
+    :func:`compute_ner_metrics` (``overall`` = micro average, plus ``macro_f1``),
+    with tp/fp/fn counted by the same strict rule.
+    """
+    from seqeval.metrics import classification_report
+    from seqeval.scheme import IOB2
+
+    if len(y_true) != len(y_pred):
+        raise ValueError(f"y_true ({len(y_true)}) and y_pred ({len(y_pred)}) length mismatch")
+    report = classification_report(
+        [list(t) for t in y_true],
+        [list(p) for p in y_pred],
+        mode="strict",
+        scheme=IOB2,
+        output_dict=True,
+        zero_division=0,
+    )
+    # tp/fp/fn from the same strict spans, so the counts match seqeval's scores
+    counts = compute_ner_metrics(y_true, y_pred, entity_types=entity_types, strict_iob2=True)
+
+    def row(key: str, base: dict[str, Any]) -> dict[str, Any]:
+        stats = report.get(key, {})
+        return {
+            "precision": round(float(stats.get("precision", 0.0)), 6),
+            "recall": round(float(stats.get("recall", 0.0)), 6),
+            "f1": round(float(stats.get("f1-score", 0.0)), 6),
+            "tp": base["tp"],
+            "fp": base["fp"],
+            "fn": base["fn"],
+            "support": int(stats.get("support", base["support"])),
+        }
+
+    types = list(entity_types) + [t for t in counts["per_entity"] if t not in entity_types]
+    per_entity = {t: row(t, counts["per_entity"].get(t, _prf1(0, 0, 0))) for t in types}
+    overall = row("micro avg", counts["overall"])
+    overall["macro_f1"] = round(float(report.get("macro avg", {}).get("f1-score", 0.0)), 6)
+    return {"overall": overall, "per_entity": per_entity, "scheme": "seqeval strict IOB2"}
+
+
 def analyze_errors(
     sentences: Sequence[Sentence],
     y_pred: Sequence[Sequence[str]],
@@ -227,6 +275,8 @@ def analyze_errors(
                             "gold_type": g_span.entity_type,
                             "pred_text": " ".join(sentence.tokens[p_span.start : p_span.end]),
                             "pred_type": p_span.entity_type,
+                            "gold_words": f"{g_span.start + 1}-{g_span.end}",
+                            "pred_words": f"{p_span.start + 1}-{p_span.end}",
                         }
                     )
                     break
@@ -255,6 +305,8 @@ def analyze_errors(
                             "gold_type": g_span.entity_type,
                             "pred_text": " ".join(sentence.tokens[p_span.start : p_span.end]),
                             "pred_type": p_span.entity_type,
+                            "gold_words": f"{g_span.start + 1}-{g_span.end}",
+                            "pred_words": f"{p_span.start + 1}-{p_span.end}",
                         }
                     )
                     break
@@ -272,6 +324,8 @@ def analyze_errors(
                     "gold_type": g_span.entity_type,
                     "pred_text": "",
                     "pred_type": "O",
+                    "gold_words": f"{g_span.start + 1}-{g_span.end}",
+                    "pred_words": "",
                 }
             )
 
@@ -288,6 +342,8 @@ def analyze_errors(
                     "gold_type": "O",
                     "pred_text": " ".join(sentence.tokens[p_span.start : p_span.end]),
                     "pred_type": p_span.entity_type,
+                    "gold_words": "",
+                    "pred_words": f"{p_span.start + 1}-{p_span.end}",
                 }
             )
 

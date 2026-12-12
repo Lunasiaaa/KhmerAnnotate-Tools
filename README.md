@@ -603,13 +603,21 @@ fix becomes v1.4.
 
 ## Baseline XLM-R model (baseline/)
 
-Fine-tunes `xlm-roberta-base` (or `microsoft/mdeberta-v3-base`) on the frozen
-dataset v1: the curated WebAnno TSV 3 exports, split 80/10/10 by article.
-Training runs on Google Colab. The scripts read **WebAnno TSV 3** (`.tsv`, the
-team's export format), and also **CoNLL-2002** (`.conll`, with
-`--source data/samples/inception` to keep article IDs), **CoNLL-U** with NER
-tags, or **JSONL** for files made some other way, as single files or whole
-folders.
+Fine-tunes `xlm-roberta-base` (or `microsoft/mdeberta-v3-base`) on the
+dataset. The reported baseline uses the fixed split in `data/v1.3/` with 3
+seeds:
+
+```powershell
+python baseline/run_seeds.py --data-dir data/v1.3 --seeds 1 2 3 --output-dir outputs/xlmr_v1_3
+```
+
+It needs a GPU: see `baseline/README_KAGGLE.md` to run it on Kaggle, and
+`baseline/README.md` for the settings and output files.
+
+The scripts read **WebAnno TSV 3** (`.tsv`, the team's export format), and
+also **CoNLL-2002** (`.conll`, with `--source data/samples/inception` to keep
+article IDs), **CoNLL-U** with NER tags, or **JSONL** for files made some other
+way, as single files or whole folders.
 
 ```powershell
 # 1. Validate labels and build leak-free 80/10/10 article splits locally (no PyTorch needed)

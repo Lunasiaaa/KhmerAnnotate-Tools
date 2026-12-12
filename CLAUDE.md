@@ -39,7 +39,7 @@ See `README.md` for usage of each script.
 
 ## Current state (update this section after each piece of work)
 
-Last updated: 2026-12-12
+Last updated: 2026-12-13
 
 v1 uses VOA only. Wikipedia and ODC scrapers are kept on branch
 future/other-sources (not used in v1).
@@ -295,7 +295,18 @@ Done:
   `data/backup/v1.3_2026-12-12/`. List-only review (C1 unlabelled word after a
   place/authority word, C2 unlabelled tokens within edit distance 2 of a
   LOC/PER string): `reports/audit3_review.md`. v1, v1.1 and v1.2 kept for
-  reference. Next: XLM-R baseline on data/v1.3.
+  reference.
+- Baseline for v1.3 (2026-12-13): `baseline/run_seeds.py` runs
+  `train_xlmr.py` (xlm-roberta-base, earlier test-run settings) for seeds
+  1 2 3 on data/v1.3; the best dev F1 (seqeval strict IOB2) picks the
+  checkpoint, test is scored once. Per seed: metrics.json, results.md,
+  test_errors.csv, dev_f1_per_epoch.csv, train.log; summary.md gives
+  mean ± std (in `outputs/`, never committed). Transformers 5 dropped
+  `warmup_ratio`; the ratio is now passed as `warmup_steps`. CPU smoke test
+  (`--limit-train 50 --epochs 1`) runs end to end. Kaggle: the zip is
+  outside the repo (code + data/v1.3 + `kaggle_baseline.ipynb`), steps in
+  `baseline/README_KAGGLE.md` (private dataset, one GPU). Next: run it on
+  Kaggle.
 
 Open:
 - 2010, 2011, 2013 and 2025 have few articles (7, 11, 3, 8).

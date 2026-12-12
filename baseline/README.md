@@ -25,6 +25,36 @@ Both single files and folders (e.g. `exports/final/` containing `main_01.tsv`
 through `main_40.tsv`) are accepted. `exports/` and `outputs/` are gitignored:
 they hold real sentences, so never commit them.
 
+## Dataset v1.3: 3 seeds (the reported baseline)
+
+`baseline/run_seeds.py` trains `xlm-roberta-base` on the fixed split in
+`data/v1.3/` once per seed (1, 2, 3). Each run keeps the checkpoint with the
+best dev F1 and evaluates test once with it. The metric is span-level
+precision, recall and F1 with seqeval in strict IOB2 mode, per type and micro
+average; the same metric picks the best checkpoint.
+
+```bash
+python baseline/run_seeds.py --data-dir data/v1.3 --seeds 1 2 3 --output-dir outputs/xlmr_v1_3
+```
+
+Settings: the defaults of `train_xlmr.py` (8 epochs, batch size 16, learning
+rate 3e-5, weight decay 0.01, warmup 10%, max length 256, early stopping after
+3 epochs without a better dev F1, fp16 on GPU, label on the first subword).
+
+Each `seed_N/` folder gets `metrics.json`, `results.md` (per-type table),
+`test_errors.csv` (sent_id, gold span, predicted span, error type: missed,
+spurious, wrong type or wrong boundary), `dev_f1_per_epoch.csv` and
+`train.log`. `summary.md` gives mean ± standard deviation over the seeds.
+The epoch checkpoints are deleted after each run; `best_model/` is kept.
+
+Quick CPU check (1 epoch on 50 training sentences):
+
+```bash
+python baseline/run_seeds.py --data-dir data/v1.3 --seeds 1 --output-dir outputs/smoke -- --epochs 1 --limit-train 50
+```
+
+To run it on a Kaggle GPU, see `README_KAGGLE.md` and `kaggle_baseline.ipynb`.
+
 ## 1. Validate & create leak-free splits locally (no GPU or PyTorch required)
 
 From a folder of curated WebAnno TSV 3 exports:
