@@ -45,8 +45,9 @@ v1 uses VOA only. Wikipedia and ODC scrapers are kept on branch
 future/other-sources (not used in v1).
 
 Current plan (main labelling):
-- Guideline: `guidelines/annotation_guideline_v2.md` is current; v1 is kept
-  only as the pre-pilot history.
+- Guideline: `guidelines/annotation_guideline_v2.md` is current (v2.2, adds
+  the curation decisions; v2.1 is in git history); v1 is kept only as the
+  pre-pilot history.
 - Pilot (done): 60 sentences, labelled by Thearith and Rathana. Span F1 0.64
   (PER 0.86, LOC 0.58, ORG 0.51), token kappa 0.76; this led to v2.
 - Main set: 2,000 sentences in 40 files of 50 (main_01-main_40); 36 files
@@ -233,6 +234,16 @@ Done:
   errors 132 -> 4 (all known exceptions). Open questions for the guideline
   lead: `data/curation/curation_questions.md` (10 items). Next: freeze
   dataset v1 (80/10/10 by article).
+- Dataset v1 frozen (2026-12-12): after a follow-up round (29 rows in
+  `reports/curation_changes.csv`, tab "follow-up") the curated set has 2,000
+  sentences, 4,049 entities (PER 1,083, LOC 1,847, ORG 1,119); all 15
+  checker "review (4.7)" rows decided (`reports/review_4_7.md`).
+  `tools/split_dataset.py` (tests in `tests/test_split_dataset.py`) wrote
+  `data/v1/` (train/dev/test.conll, split.json, DATACARD.md, SHA256SUMS):
+  80/10/10 by article, seed 44 (42 and 43 failed the 5-point ORG/LOC balance
+  check); 1,600/200/200 sentences, 387/47/50 articles. Backup of the curated
+  files: `data/backup/curated_v1_2026-12-12/`. `data/v1/` is never edited;
+  a later fix becomes v1.1. Next: XLM-R baseline on data/v1.
 
 Open:
 - 2010, 2011, 2013 and 2025 have few articles (7, 11, 3, 8).

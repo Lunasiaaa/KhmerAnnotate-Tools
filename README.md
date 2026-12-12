@@ -17,7 +17,7 @@ raw text      Unicode      label       QA and     XLM-R NER
 |---|---|---|
 | `collector/` | Collect Khmer news text from VOA Khmer | Ready (484 raw articles collected) |
 | `cleaner/` | Clean hidden characters, fix Khmer typing order and vowel encoding, split sentences | Ready (words are split by `tools/segment.py`) |
-| `guidelines/` | Khmer annotation rulebook | v2 is current (`annotation_guideline_v2.md`); v1 is kept only as the pre-pilot history |
+| `guidelines/` | Khmer annotation rulebook | v2.2 is current (`annotation_guideline_v2.md`); v1 is kept only as the pre-pilot history |
 | `checker/` | Flag annotation mistakes and measure agreement | Ready (see "Check annotations") |
 | `baseline/` | Baseline XLM-RoBERTa NER model (TSV 3 / CoNLL-2002 train, eval, charts, HTML report) | Ready (see "Baseline XLM-R model") |
 | `data/` | Local raw and processed data (not committed) | Shared on Hugging Face |
@@ -523,6 +523,39 @@ tag>` in MISC; every checker tool reads it) and these files in `reports/`:
 - `curation_not_applied.csv`
 - `curation_summary.md` (label checker before and after, validation and
   statistics)
+
+### Dataset v1 split
+
+`tools/split_dataset.py` splits the curated files into train, dev and test
+(80/10/10) by article. The article is the sentence id without its last
+`-NNNN` part, so all sentences of one article go to the same split. If the
+ORG or LOC share in dev or test is more than 5 points away from train, the
+script tries the next seed. For v1, seeds 42 and 43 failed this check, so v1
+uses seed 44.
+
+```powershell
+python tools/split_dataset.py data/curated --out data/v1 --seed 42 `
+    --guideline v2.2 --source-note "data/curated/ after curation + follow-up (2026-12-12)" `
+    --date 2026-12-12
+```
+
+It writes, into a new folder (it never writes into a folder that already has
+files):
+
+- `train.conll`, `dev.conll`, `test.conll`: one `word<TAB>tag` line per word
+  (IOB2), with `# doc_id` and `# sent_id` lines; the baseline reads them
+- `split.json`: article id -> split
+- `DATACARD.md`: sentences, tokens and entities per split and per label
+- `SHA256SUMS`: checksums of the files above
+
+To check that your copy is unchanged (Git Bash, Linux or macOS):
+
+```bash
+cd data/v1
+sha256sum -c SHA256SUMS
+```
+
+`data/v1/` is frozen: never edit it. A later fix becomes v1.1.
 
 ## Baseline XLM-R model (baseline/)
 

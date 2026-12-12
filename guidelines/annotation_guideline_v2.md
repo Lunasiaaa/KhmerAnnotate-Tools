@@ -1,6 +1,6 @@
-# KhmerAnnotate Annotation Guideline v2
+# KhmerAnnotate Annotation Guideline v2.2
 
-**Status:** v2.1. Rules unchanged from v2 except the 4.7 exception (added 5 Dec 2026). See Section 10 for the change log.
+**Status:** v2.2 (DRAFT, 12 Dec 2026). Adds the decisions made during curation of the main set. Rules marked **(v2.2)** are new or changed. Annotators labelled under v2.1; dataset v1 was curated to v2.2 (Section 9). See Section 10 for the change log.
 
 ## 1. Overview
 
@@ -20,8 +20,8 @@ The scheme has three labels. All other words are left unlabeled (`O`).
 | Label | Definition | Examples |
 |---|---|---|
 | **PER** | Name of a person, Khmer or foreign, in Khmer or Latin script | ហ៊ុន ម៉ាណែត · កឹម សុខា · ត្រាំ · Mark Harmon |
-| **LOC** | Name of a place: country, province, city, village, river, mountain, region, or a named building or site (temple, market, airport, hospital, road, palace) | កម្ពុជា · ភ្នំពេញ · បាងកក · ថៃ · មេគង្គ · អង្គរវត្ត · ផ្សារធំថ្មី |
-| **ORG** | Name of an organization: ministry, named government body, parliament or senate, political party, company, NGO, school, university, court, news outlet, sports club, international organization | ក្រសួងសុខាភិបាល · គណបក្សប្រជាជនកម្ពុជា · អាស៊ាន · អ.ស.ប. · VOA · ក្រុមហ៊ុន Nvidia |
+| **LOC** | Name of a place: country, province, city, village, river, mountain, region, or a named building, site or facility (temple, market, airport, hospital, road, palace, prison, dam, power plant) | កម្ពុជា · ភ្នំពេញ · បាងកក · ថៃ · មេគង្គ · អង្គរវត្ត · ផ្សារធំថ្មី |
+| **ORG** | Name of an organization: ministry, named government body, parliament or senate, political party, company or brand, NGO, school, university, court, news outlet, sports club, international organization | ក្រសួងសុខាភិបាល · គណបក្សប្រជាជនកម្ពុជា · អាស៊ាន · អ.ស.ប. · VOA · ក្រុមហ៊ុន Nvidia |
 
 **Named entity vs common noun.** A named entity refers to one specific, identifiable person, location or organization. A common noun can refer to any member of a class and is not labeled.
 
@@ -47,6 +47,7 @@ The scheme has three labels. All other words are left unlabeled (`O`).
 - Correct: [Mark Harmon] បាន · Incorrect: [Mark Harmon បាន] (span too long)
 - Correct: «[ភ្នំពេញ]» · Incorrect: [«ភ្នំពេញ»] (quotation marks included)
 - Correct: ( [CNRP] ) · Incorrect: [( CNRP )] (brackets included)
+- **(v2.2)** Exception: the dots of an abbreviation are part of it, including the final dot: [អ.ស.ប.] · [ស.រ.អា.] (4.4). Khmer sentences end with ។, never with "."
 
 **3.3 One label per mention.** Each mention receives exactly one label: PER, LOC or ORG, never two.
 
@@ -67,6 +68,7 @@ The scheme has three labels. All other words are left unlabeled (`O`).
 **3.7 Names split by segmentation.** The word segmenter may split one name into several tokens. Select all tokens of the name and assign a single label. INCEpTION snaps a selection to whole words, so check the highlight before choosing a label. If a token boundary makes a correct span impossible, label as closely as possible and move on.
 
 - ហ៊ីល | ឡារី | គ្លីនតុន (Hillary Clinton) → one PER span
+- **(v2.2)** If the segmenter glued a type word or another word to the name (e.g. ឃុំខ្លុង | ពពក), keep the closest span; do not drop the name.
 
 **3.8 Sentence-level context only.** Decide from the sentence alone; do not consult the source article. If the sentence is insufficient, make a best guess and move on (Section 8).
 
@@ -96,8 +98,19 @@ Common titles: លោក, លោកស្រី, អ្នកស្រី, ក�
 | ក្រុងសៀមរាប | សៀមរាប → LOC |
 | ស្រុកព្រៃនប់ | ព្រៃនប់ → LOC |
 | ទន្លេមេគង្គ | មេគង្គ → LOC |
+| **(v2.2)** រដ្ឋ Florida · រដ្ឋធានីវ៉ាស៊ីនតោន | Florida · វ៉ាស៊ីនតោន → LOC |
+| **(v2.2)** តំបន់អាស៊ី · កោះតៃវ៉ាន់ · មហាសមុទ្រអាត្លង់ទិច | អាស៊ី · តៃវ៉ាន់ · អាត្លង់ទិច → LOC |
 
-Excluded type words: ប្រទេស, ខេត្ត, ក្រុង, ទីក្រុង, រាជធានី, ស្រុក, ខណ្ឌ, ឃុំ, សង្កាត់, ភូមិ, ទន្លេ. **Exception:** the type word is retained when the name is not used without it, e.g. [ទន្លេសាប]LOC (Tonle Sap). Words that are part of a country's own name stay inside: [សហរដ្ឋអាមេរិក]LOC (United States).
+Excluded type words: ប្រទេស, ខេត្ត, ក្រុង, ទីក្រុង, រាជធានី, ស្រុក, ខណ្ឌ, ឃុំ, សង្កាត់, ភូមិ, ទន្លេ, and **(v2.2)** រដ្ឋ (state), រដ្ឋធានី (capital), តំបន់ (region/area), កោះ (island), មហាសមុទ្រ (ocean), ជ្រលង (valley), ប្រជុំកោះ (archipelago).
+
+**Exception:** the type word is retained when the name is not used without it, or means something else without it:
+
+- [ទន្លេសាប]LOC (Tonle Sap)
+- **(v2.2)** [កោះពេជ្រ]LOC (ពេជ្រ alone = "diamond") · [កោះកុង]LOC (province name) · [ភ្នំតាម៉ៅ]LOC · [ជ្រោយចង្វារ]LOC
+- **(v2.2)** [ឧបទ្វីបកូរ៉េ]LOC (កូរ៉េ alone = Korea) · [មហាសមុទ្រឥណ្ឌា]LOC (ឥណ្ឌា alone = India)
+- **(v2.2)** Directions that are part of the name stay inside: [សមុទ្រចិនខាងត្បូង]LOC · [កូរ៉េខាងជើង]LOC
+
+Words that are part of a country's own name stay inside: [សហរដ្ឋអាមេរិក]LOC (United States).
 
 **4.3 Organization type words are included (Khmer addition).** In Khmer, the type word is normally part of an organization's official name. This is consistent with UNER, which includes "Co." and "Ltd." in company names.
 
@@ -109,8 +122,14 @@ Excluded type words: ប្រទេស, ខេត្ត, ក្រុង, ទ�
 | អង្គការអូតង់ (NATO) | whole → ORG |
 | ធនាគារជាតិនៃកម្ពុជា | whole → ORG |
 | តុលាការកំពូល | whole → ORG |
+| **(v2.2)** អង្គការលីកាដូ · សមាគមអាដហុក · សមាគមអាស៊ាន | whole → ORG |
+
+**(v2.2)** The type word must come **directly before** the name. If a description stands between them, label only the name (4.7).
 
 **4.4 Abbreviations and acronyms** are labeled as the entity they stand for: អ.ស.ប. (UN) → ORG · គ.ជ.ប. (NEC) → ORG · ASEAN / អាស៊ាន → ORG.
+
+- **(v2.2)** [ស.រ.អា.] (USA) is a country → **LOC**.
+- **(v2.2)** Spelling variants get the same label: គ.ជ.ប. · គ.ជ.ប · គជប all → ORG. The final dot is inside the span (3.2).
 
 **4.5 Latin-script names** follow the same rules: Mark Harmon → PER · Melbourne → LOC · Reuters → ORG.
 
@@ -119,20 +138,39 @@ Excluded type words: ប្រទេស, ខេត្ត, ក្រុង, ទ�
 - [គណបក្សសង្គ្រោះជាតិ]ORG ( [CNRP]ORG )
 - [អង្គការសម្រាប់កិច្ចសហប្រតិបត្តិការសុវត្ថិភាពនៅអឺរ៉ុប]ORG [OSCE]ORG
 - [អីរី កានីកូ]PER ( [Eri Kaneko]PER )
+- **(v2.2)** [វីអូអេ]ORG [សំឡេងសហរដ្ឋអាមេរិក]ORG (VOA + its Khmer translation)
 
 **4.7 A description before a name is not part of it (project decision).** If the Khmer words before an English name only describe what kind of organization it is, label only the name. Label the Khmer words too only if they name one specific organization on their own.
 
 - ក្រុមអង្គការការពារសិទ្ធិមនុស្សអន្តរជាតិ [The Observatory]ORG ("an international human rights group, The Observatory")
 - អង្គការជនភៀសខ្លួន [Refugees International]ORG ("the refugee organization Refugees International")
+- **(v2.2)** អង្គការ [Amnesty International]ORG · អង្គការ [IHS]ORG: "Organization" is not in their real names.
+- **(v2.2)** The same applies before a Khmer-script name when a description stands between the type word and the name: អង្គការការពារសិទ្ធិមនុស្ស [លីកាដូ]ORG · សមាគមការពារសិទ្ធិមនុស្ស [អាដហុក]ORG
 
 **Exception: the Khmer word translates part of the real name.** If the organization's real name contains that word (Council, Party, Ministry…), it is a type word and stays inside the span (4.3): [ក្រុមប្រឹក្សា ACC]ORG, because ACC is the American Chemistry *Council*. Test: does the word appear in the organization's full name? Yes → include it. No → it is only a description → leave it out.
+
+- **(v2.2)** [ក្រុមហ៊ុន Chevron]ORG (Chevron *Corporation*) · [សាកលវិទ្យាល័យ Johns Hopkins]ORG (Johns Hopkins *University*) · [សហជីបកម្ពុជា CCU]ORG (*Cambodian* Confederation of *Unions*)
 
 **4.8 "Of X" inside an organization name (project decision).** If "of X" is part of the organization's official name (it would appear on the organization's own logo or letterhead), it stays inside the ORG span. If it only tells the reader which country the organization belongs to, it is a separate LOC span.
 
 - [ធនាគារជាតិនៃកម្ពុជា]ORG (National Bank of Cambodia): one span
 - [ក្រសួងអភិវឌ្ឍសង្គម និងសន្តិសុខប្រជាពលរដ្ឋ]ORG របស់ប្រទេស[ថៃ]LOC (Thailand's ministry): two spans
+- **(v2.2)** [ក្រសួងការបរទេស]ORG[កម្ពុជា]LOC · [ព្រឹទ្ធសភា]ORG[សហរដ្ឋអាមេរិក]LOC · [ក្រុមប្រឹក្សាសន្តិសុខជាតិ]ORG[សហរដ្ឋអាមេរិក]LOC · [ធនាគារកណ្ដាល]ORG[ស.រ.អា.]LOC
+- **(v2.2)** Official names that include the country stay whole: [សហជីបសេរីកម្មករនៃព្រះរាជាណាចក្រកម្ពុជា]ORG · [សមាគមរោងចក្រកាត់ដេរនៅកម្ពុជា]ORG (GMAC)
 
 When unsure, use two spans.
+
+**4.9 Councils, committees and other bodies (project decision, v2.2).**
+
+1. **Body + its owner or purpose = one ORG span** when the owner is an organization, not a country:
+   - [ក្រុមប្រឹក្សាសន្តិសុខអង្គការសហប្រជាជាតិ]ORG · [ក្រុមប្រឹក្សាសិទ្ធិមនុស្ស អ.ស.ប.]ORG
+   - [គណៈកម្មការទី២នៃរដ្ឋសភា]ORG · [គណៈអចិន្ត្រៃយ៍នៃរដ្ឋសភា]ORG
+   - [ក្រុមប្រឹក្សាជាតិប្រាក់ឈ្នួលអប្បបរមា]ORG · [ក្រុមប្រឹក្សាសហប្រតិបត្តិការឈូងសមុទ្រ]ORG (Gulf Cooperation Council)
+   - If the owner is a country, split it off (4.8).
+2. **Local court or town hall + city = one ORG span** (the city is part of the official name): [សាលាដំបូងរាជធានីភ្នំពេញ]ORG · [តុលាការក្រុងភ្នំពេញ]ORG · [សាលាក្រុងបាងកក]ORG · [សាលារាជធានី]ORG (Phnom Penh City Hall).
+3. **No name, owner or city → no label:** សាលាក្រុង, ធនាគារកណ្ដាល, តុលាការ, ពន្ធនាគារ, សហជីព, គណបក្សប្រឆាំង, "a peace commission".
+4. **Part of a court:** a chamber (ក្រុមប្រឹក្សាជំនុំជម្រះ) is not labelled; label the court it belongs to.
+5. **Ministries:** a ministry name is ORG as written, short or full: [ក្រសួងអប់រំ]ORG · [ក្រសួងសាធារណការនិងដឹកជញ្ជូន]ORG. A country after it is a separate LOC (4.8).
 
 ## 5. Ambiguous cases
 
@@ -155,6 +193,7 @@ When unsure, use two spans.
 | ក្រមព្រហ្មទណ្ឌ[ថៃ]LOC (Thai Criminal Code) | LOC | Laws get no label, but the country inside does |
 | សន្ធិសញ្ញាទីក្រុង[ប៉ារីស]LOC (the Paris treaty) | LOC | Treaties get no label, but the city inside does |
 | ក្រុមហ៊ុន[ជប៉ុន]LOC (Japanese companies) | LOC | Generic "companies" + country |
+| **(v2.2)** យោធា[ឥណ្ឌា]LOC · រដ្ឋបាលរបស់ប្រធានាធិបតី[អាមេរិក]LOC · ព្រលានយន្តហោះ[ហូឡង់]LOC | LOC | Generic "military", "administration", "airports" + country |
 | ដុល្លារសហរដ្ឋអាមេរិក (US dollars) · ភាសាខ្មែរ · ជនជាតិចិន · សញ្ជាតិអាមេរិកាំង · ម្ហូបថៃ | O | Currency, language, nationality or style word |
 
 ### 5.2 Buildings, sites and organizations
@@ -163,6 +202,10 @@ Label by type, not by what the sentence says the name does:
 
 - Buildings and sites (temples, pagodas, markets, airports, stadiums, hospitals, hotels, roads, palaces) → **LOC**, e.g. [មន្ទីរពេទ្យកាល់ម៉ែត]LOC, [វិមានសន្តិភាព]LOC.
 - Schools, universities, courts, ministries, companies, parties, sports clubs → **ORG**, e.g. [ភ្នំពេញក្រោន]ORG (Phnom Penh Crown).
+- **(v2.2)** Named facilities (prisons, dams, power plants, nuclear sites) → **LOC, type word inside**: [ពន្ធនាគារព្រៃស]LOC · [រោងចក្រថាមពល Zaporizhzhia]LOC · [ទំនប់វារីអគ្គិសនីសាយ៉ាប៊ូរី]LOC.
+- **(v2.2)** A factory named after its company → the company is **ORG**, រោងចក្រ outside: រោងចក្រ [R.G Footwear]ORG.
+- **(v2.2)** Specific buildings: [សេតវិមាន]LOC (White House) · [វិមានរដ្ឋសភា]LOC. But មន្ទីររដ្ឋសភា ("at the National Assembly") → [រដ្ឋសភា]ORG, មន្ទីរ outside.
+- **(v2.2)** Embassies are institutions → **ORG**: [ស្ថានទូតកម្ពុជាប្រជាធិបតេយ្យ]ORG.
 
 Heuristic: if the entity had a Wikipedia article, would it describe a place or an organization?
 
@@ -170,13 +213,18 @@ Heuristic: if the entity had a Wikipedia article, would it describe a place or a
 
 | Case | Rule | Examples |
 |---|---|---|
-| Government | The common noun is not labeled. Only the full official name of a government is ORG. | រដ្ឋាភិបាល → O · រដ្ឋាភិបាល[កម្ពុជា]LOC · [រាជរដ្ឋាភិបាលកម្ពុជា]ORG |
-| National parliament or senate | A specific country's parliament or senate is ORG. | [សភា]ORG (Congress) · [រដ្ឋសភា]ORG · [ព្រឹទ្ធសភា]ORG |
+| Government | The common noun is not labeled. Only the full official name of a government is ORG. | រដ្ឋាភិបាល → O · រដ្ឋាភិបាល[កម្ពុជា]LOC · [រាជរដ្ឋាភិបាលកម្ពុជា]ORG · **(v2.2)** រាជរដ្ឋាភិបាល alone → O |
+| National parliament or senate | A specific country's parliament or senate is ORG. | [សភា]ORG (Congress) · [រដ្ឋសភា]ORG · [ព្រឹទ្ធសភា]ORG · **(v2.2)** [រដ្ឋសភាជាតិ]ORG · សមាជិក[សភា]ORG |
 | A type of body, not one body | Not labeled. | ក្រុមប្រឹក្សាឃុំសង្កាត់ (commune councils) → O |
 | Events (summits, elections, festivals) | The event is not labeled; names inside it are. | កិច្ចប្រជុំកំពូល[អាស៊ាន]ORG |
 | Company vs product | The company is ORG; the product is not labeled. | ក្រុមហ៊ុន Apple → ORG · ទូរស័ព្ទ iPhone → O |
-| Khmer Rouge | Always ORG, also in "Khmer Rouge leaders". | អតីតមេដឹកនាំ[ខ្មែរក្រហម]ORG |
-| News outlets | ORG, including VOA itself | VOA · វីអូអេ · Reuters → ORG |
+| **(v2.2)** Brands and platforms | A brand or platform is the company → ORG. | [ហ្វេសប៊ុក]ORG (ទំព័រ outside) · [Twitter]ORG · [BMW]ORG · [BYD]ORG |
+| Khmer Rouge | Always ORG, also in "Khmer Rouge leaders". | អតីតមេដឹកនាំ[ខ្មែរក្រហម]ORG · **(v2.2)** របប[ខ្មែរក្រហម]ORG (របប outside) |
+| **(v2.2)** Khmer Rouge tribunal | One ORG span, a different entity from the Khmer Rouge. | [តុលាការខ្មែរក្រហម]ORG |
+| **(v2.2)** Islamic State | ORG; ពួក/ក្រុម before it are outside. | ពួក[រដ្ឋឥស្លាម]ORG · ក្រុម[រដ្ឋឥស្លាម]ORG |
+| **(v2.2)** Palestinian Authority | The official governing body is ORG. | [អាជ្ញាធរប៉ាឡេស្ទីន]ORG |
+| **(v2.2)** កណ្ដាល | LOC only as the province, directly after ខេត្ត; otherwise it means "central". | ខេត្ត[កណ្ដាល]LOC · ធនាគារកណ្ដាល → O |
+| News outlets | ORG, including VOA itself | VOA · វីអូអេ · Reuters · **(v2.2)** CCTV → ORG |
 | Role + organization | Label only the organization, not the role. | សហចៅក្រមស៊ើបអង្កេត[អ.ស.ប.]ORG · អ្នកនាំពាក្យ[អ.ស.ប]ORG |
 | A generic word before a building name | Not part of the name unless the whole phrase is the name. | ព្រះវិហារ Cathedral (the cathedral) → O |
 
@@ -184,14 +232,21 @@ Cases not resolved by the above: make a best guess and move on (Section 8).
 
 ## 6. Never label these
 
-- **Pronouns and generic references:** គាត់, យើង (we), ខ្ញុំ, លោក (alone), ប្រជាពលរដ្ឋ, ជនរងគ្រោះ (victims), អ្នករិះគន់ (critics), អង្គការក្រៅរដ្ឋាភិបាល (NGOs), ក្រុមហ៊ុន (alone), ក្រសួង (alone), រដ្ឋាភិបាល (alone), អាជ្ញាធរ (alone), អន្តរជាតិ (the international community)
+- **Pronouns and generic references:** គាត់, យើង (we), ខ្ញុំ, លោក (alone), ប្រជាពលរដ្ឋ, ជនរងគ្រោះ (victims), អ្នករិះគន់ (critics), អង្គការក្រៅរដ្ឋាភិបាល (NGOs), ក្រុមហ៊ុន (alone), ក្រសួង (alone), រដ្ឋាភិបាល (alone), អាជ្ញាធរ (alone), អន្តរជាតិ (the international community), **(v2.2)** សហគមន៍អន្តរជាតិ, អង្គការសង្គមស៊ីវិល (civil society), គណបក្សប្រឆាំង (the opposition), គណបក្សកាន់អំណាច (the ruling party), សហជីព (alone)
 - **Titles and roles without a name:** នាយករដ្ឋមន្ត្រី, រដ្ឋមន្ត្រី, ចៅក្រម, ព្រះសង្ឃ (monk), ឯកអគ្គរដ្ឋទូត (ambassador). Label only the names inside a role phrase (5.1).
-- **Abstract nouns:** បរិស្ថាន (environment), សេដ្ឋកិច្ច, នយោបាយ
-- **Dates and times:** ខែវិច្ឆិកា, ឆ្នាំ២០១៩
-- **Numerical expressions** (quantities, money, percentages): ២០ ភាគរយ, ១០០ ដុល្លារ
-- **Nationalities, languages, religions:** ខ្មែរ, អាមេរិកាំង, ព្រះពុទ្ធសាសនា
-- **Laws, treaties, products, events, projects:** ច្បាប់ស្តីពី…, iPhone, ការបោះឆ្នោត (names inside them are still labeled)
-- **Directions and unnamed areas:** ភាគខាងជើង, តាមព្រំដែន
+- **(v2.2) Religious epithets:** ព្រះសម្មាសម្ពុទ្ធ (the Buddha as a title)
+- **Abstract nouns:** បរិស្ថាន (environment), សេដ្ឋកិច្ច, នយោបាយ, ប្រជាធិបតេយ្យ (democracy)
+- **Dates and times:** ខែវិច្ឆិកា, ឆ្នាំ២០១៩, **(v2.2)** ៧ មករា (a date used as a holiday name)
+- **Numerical expressions** (quantities, money, percentages): ២០ ភាគរយ, ១០០ ដុល្លារ, លានដុល្លារ
+- **Nationalities, languages, religions:** ខ្មែរ, អាមេរិកាំង, ព្រះពុទ្ធសាសនា, **(v2.2)** ឥស្លាម, and អារ៉ាប់ used as an adjective (ប្រទេសអារ៉ាប់ = "an Arab country")
+- **(v2.2) Ethnic and religious groups:** ខ្មែរក្រោម, Yazidi, Shi'ite, Hispanic
+- **Laws, treaties, products, events, projects:** ច្បាប់ស្តីពី…, iPhone, ការបោះឆ្នោត (names inside them are still labeled). **(v2.2)** Also:
+  - schemes and programmes: EBA, GSP, PPP, MPP, radio programmes (ហេឡូវីអូអេ), apps
+  - agreements: COC, FLEGT VPA, TPP
+  - laws: FCPA, FEPA, DACA, រដ្ឋធម្មនុញ្ញ
+  - weapons, ships and flights: THAAD, USS …, MH17
+  - statue and artwork titles: រូបចម្លាក់ «ព្រះស្កន្ទគង់លើក្ងោក»
+- **Directions and unnamed areas:** ភាគខាងជើង, តាមព្រំដែន, **(v2.2)** តំបន់ពាយ័ព្យ (unless the direction is part of a name, 4.2)
 
 ## 7. Worked examples
 
@@ -255,6 +310,16 @@ Notation: `[span]LABEL` marks an annotated span; all text outside brackets is `O
 
 - If it is unclear whether a phrase is a proper name or a description, assign the best-guess label and move on.
 
+**Example 12 (v2.2): council + owner, court + city (4.9)**
+
+> … [ក្រុមប្រឹក្សាសន្តិសុខអង្គការសហប្រជាជាតិ]ORG … ប្រធានក្រុមប្រឹក្សាជំនុំជម្រះនៃ[តុលាការក្រុងភ្នំពេញ]ORG …
+
+- The council and its owner (the UN) are one span. The court chamber is not labelled; the court with its city is one ORG span, and ភ្នំពេញ is not labelled separately (3.4).
+
+**Example 13 (v2.2): type word directly before a name vs a description in between (4.3, 4.7)**
+
+> [អង្គការលីកាដូ]ORG … អង្គការការពារសិទ្ធិមនុស្ស[លីកាដូ]ORG … អង្គការ [Amnesty International]ORG … [ក្រុមហ៊ុន Chevron]ORG
+
 ## 8. Annotation procedure
 
 - **Warm-up (done 4 Dec 2026).** Annotators who did not take part in the pilot labelled a separate 10-sentence warm-up document (31 names) before main labelling. Labels were compared with an answer key and common mistakes were posted to the team chat.
@@ -265,9 +330,10 @@ Notation: `[span]LABEL` marks an annotated span; all text outside brackets is `O
 - **Segmentation errors.** Where a token boundary prevents a correct span, label as closely as possible and move on.
 - **Questions** that block you can go to the shared team channel, so everyone gets the same answer.
 - **Completion.** Mark each document as finished (✔) in INCEpTION and send a short "done" message at the end of each day.
-- **Quality checks happen after export, not during labelling:** the label checker runs on all files, agreement is measured on the four double-labeled files (37–40), and the guideline lead curates the disagreements.
+- **Quality checks happen after export, not during labelling:** the label checker runs on all files, agreement is measured on the four double-labeled files (37–40), and the guideline lead curates the result (Section 9).
+- **(v2.2) Curation.** After export, scripts listed candidate errors across all 40 files: strings labelled in one place but missed elsewhere, organization names with several span variants, organization type words never labelled, type-word and facility spans, checker errors, and all disagreements in files 37–40. The guideline lead decided each group in a curation workbook. A script then applied the decisions to a copy of the export and logged every change. Decisions that could not be applied mechanically were listed for manual review. The curated copy is dataset v1.
 
-## 9. Changes from v1 and pilot results
+## 9. Changes from v1, pilot and curation results
 
 **Pilot.** Two annotators labeled the same 60 sentences independently. Span-level F1 was 0.64 (PER 0.86, LOC 0.58, ORG 0.51); token-level Cohen's κ was 0.76. Most disagreements fell into five patterns, each now covered by a rule:
 
@@ -282,7 +348,11 @@ Notation: `[span]LABEL` marks an annotated span; all text outside brackets is `O
 
 **Warm-up.** Four annotators labelled the 10-sentence warm-up. Span F1 against the answer key averaged 0.87 (range 0.80–0.97). PER was near-perfect; most errors were missed ORG names (party names, VOA, Khmer Rouge) and generic words labelled as names. The 4.7 exception (type word that is part of the real name) was added after the warm-up.
 
-**Note for the report:** the second pilot annotator was the project lead. Choosing "label by type" over v1's role test trades some semantic detail (a country acting as a government) for consistency across six annotators.
+**(v2.2) Main set agreement (before curation, labelled under v2.1).** On the four double-labeled files (37–40), span-level F1 was 0.79 and token-level κ was 0.81 (F1 by label: PER 0.95, LOC 0.81, ORG 0.54). ORG remained the weakest label; most ORG disagreements were span boundaries (type words, descriptions, "of X") and generic bodies, which the v2.2 rules in 4.3, 4.7, 4.8 and 4.9 address.
+
+**(v2.2) Curation.** After the curation workbook was applied, a follow-up round of decisions by the guideline lead added 29 rows to the curation change log (tab "follow-up"; a boundary change counts as one removal plus one addition).
+
+**Note for the report:** the second pilot annotator was the project lead. Choosing "label by type" over v1's role test trades some semantic detail (a country acting as a government) for consistency across six annotators. **(v2.2)** The agreement figures above were measured under v2.1, before curation; dataset v1 follows v2.2.
 
 ## 10. Change log
 
@@ -291,3 +361,4 @@ Notation: `[span]LABEL` marks an annotated span; all text outside brackets is `O
 | 4 Dec 2026 | v2 | Released after the pilot (Section 9) |
 | 5 Dec 2026 | v2 | 4.7 exception: type word that is part of the real name stays inside the span |
 | 7 Dec 2026 | v2.1 | Wording only: export vs IOB2 (1), warm-up and facts-vs-labels (8), warm-up results (9) |
+| 12 Dec 2026 | v2.2 | Curation decisions: abbreviation dots and variants (3.2, 4.4); more location type words and exceptions (4.2); type word directly before a name vs description in between (4.3, 4.7); country splits (4.8); councils, courts and generic bodies (4.9); facilities, buildings and embassies (5.2); brands, Khmer Rouge tribunal, Islamic State, Palestinian Authority, កណ្ដាល (5.3); never-label additions (6); curation procedure and main-set agreement (8, 9) |
