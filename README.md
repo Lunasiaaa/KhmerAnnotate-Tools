@@ -557,6 +557,31 @@ sha256sum -c SHA256SUMS
 
 `data/v1/` is frozen: never edit it. A later fix becomes v1.1.
 
+`data/curated/` has changed since v1 (see v1.1 below). To rebuild v1 itself,
+use the backup of the curated files made before the split,
+`data/backup/curated_v1_2026-12-12`, in place of `data/curated`.
+
+### Dataset v1.1 (current)
+
+v1.1 fixes a few labels found in the audit (tab "audit" in
+`reports/curation_changes.csv`) and keeps the v1 split exactly: no article
+moves to another split. It has 2,000 sentences and 4,047 entities. v1 is kept
+for reference.
+
+To rebuild it, reuse v1's `split.json` with `--split`. The seed is not used
+then. `--compare` adds a table of the sentences whose labels differ from v1
+to `DATACARD.md`.
+
+```powershell
+python tools/split_dataset.py data/curated --out data/v1.1 `
+    --split data/v1/split.json --version v1.1 --compare data/v1 `
+    --guideline v2.2 --source-note "data/curated/ after curation + follow-up + audit fixes (2026-12-12)" `
+    --date 2026-12-12
+```
+
+Check it the same way: `cd data/v1.1` and `sha256sum -c SHA256SUMS`. A later
+fix becomes v1.2.
+
 ## Baseline XLM-R model (baseline/)
 
 Fine-tunes `xlm-roberta-base` (or `microsoft/mdeberta-v3-base`) on the frozen

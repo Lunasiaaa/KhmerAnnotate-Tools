@@ -110,6 +110,44 @@ class SplitTests(unittest.TestCase):
         self.assertIn("guideline: v9", card)
         self.assertIn(f"| {self.total} |", card)
 
+    def test_next_version(self):
+        self.assertEqual(sd.next_version("v1"), "v1.1")
+        self.assertEqual(sd.next_version("v1.1"), "v1.2")
+
+    def test_reuse_split_for_a_fixed_version(self):
+        self.freeze()
+        v1 = self.root / "v1"
+        # a label fix in the source: the first sentence with a LOC name becomes PER
+        part = self.src / "part_00.conllu"
+        blocks = part.read_text(encoding="utf-8").split("\n\n")
+        k = next(i for i, b in enumerate(blocks) if "-LOC" in b)
+        fixed_id = blocks[k].splitlines()[0].removeprefix("# sent_id = ")
+        blocks[k] = blocks[k].replace("-LOC", "-PER")
+        part.write_text("\n\n".join(blocks), encoding="utf-8")
+
+        result = sd.freeze([self.src], self.root / "v1.1", guideline="v9", source_note="made-up", date="2000-01-02",
+                           split_file=v1 / "split.json", version="v1.1", compare=v1, seed=999)
+        out = self.root / "v1.1"
+        self.assertEqual((out / "split.json").read_bytes(), (v1 / "split.json").read_bytes())
+        for name in sd.SPLITS:
+            old = [s.sent_id for s in read_conll(v1 / f"{name}.conll")]
+            self.assertEqual([s.sent_id for s in read_conll(out / f"{name}.conll")], old)
+        self.assertEqual([c[1] for c in result["changes"]], [fixed_id])
+        card = (out / "DATACARD.md").read_text(encoding="utf-8")
+        for text in ("dataset v1.1", "reused from", "becomes v1.2", "1 sentences have different labels", fixed_id):
+            self.assertIn(text, card)
+        self.assertNotIn("Seed:", card)
+
+    def test_split_file_must_match_the_data(self):
+        self.freeze()
+        split = json.loads((self.root / "v1" / "split.json").read_text(encoding="utf-8"))
+        split.pop(sorted(split)[0])
+        bad = self.root / "bad_split.json"
+        bad.write_text(json.dumps(split), encoding="utf-8")
+        with self.assertRaises(ValueError):
+            sd.freeze([self.src], self.root / "v2", guideline="v9", source_note="made-up", split_file=bad)
+        self.assertFalse((self.root / "v2").exists())
+
     def test_never_overwrites(self):
         self.freeze()
         with self.assertRaises(FileExistsError):

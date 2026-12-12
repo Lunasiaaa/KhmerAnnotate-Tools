@@ -243,7 +243,19 @@ Done:
   80/10/10 by article, seed 44 (42 and 43 failed the 5-point ORG/LOC balance
   check); 1,600/200/200 sentences, 387/47/50 articles. Backup of the curated
   files: `data/backup/curated_v1_2026-12-12/`. `data/v1/` is never edited;
-  a later fix becomes v1.1. Next: XLM-R baseline on data/v1.
+  a later fix becomes v1.1. v1 is kept for reference.
+- Dataset v1.1 is current (2026-12-12): audit fixes in `data/curated/`
+  (6 rows, tab "audit": EP not ORG x2, [ទូរទស្សន៍ CCTV] ORG, Latin "Hello VOA"
+  -> [VOA] ORG only); 4 train sentences differ from v1. 2,000 sentences,
+  4,047 entities (PER 1,083, LOC 1,847, ORG 1,117); the same split as v1
+  (`split.json` reused, no reshuffle). `data/v1.1/` built by
+  `tools/split_dataset.py --split data/v1/split.json --version v1.1
+  --compare data/v1` (a rebuild gives identical .conll and split.json; the
+  frozen DATACARD.md has a hand-written fixes list). Backup:
+  `data/backup/v1.1_2026-12-12/`. Report-only audit list (8 Latin ORG names
+  after a media word, not changed): `reports/audit_v1_1_report_only.md`.
+  Rebuilding v1 needs `data/backup/curated_v1_2026-12-12` (data/curated has
+  changed). Next: XLM-R baseline on data/v1.1.
 
 Open:
 - 2010, 2011, 2013 and 2025 have few articles (7, 11, 3, 8).
