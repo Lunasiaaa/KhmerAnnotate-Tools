@@ -256,7 +256,7 @@ Done:
   after a media word, not changed): `reports/audit_v1_1_report_only.md`.
   Rebuilding v1 needs `data/backup/curated_v1_2026-12-12` (data/curated has
   changed).
-- Dataset v1.2 is current (2026-12-12): a rule-based audit of the whole
+- Dataset v1.2 (2026-12-12, kept for reference): a rule-based audit of the whole
   corpus against guideline v2.2 (`reports/final_audit.md`), 81 edits / 182
   change records in `reports/curation_changes.csv` (tab "audit2"): ORG
   body + country split (4.8) or reduced to the country (government,
@@ -268,8 +268,26 @@ Done:
   data/v1/split.json --version v1.2 --compare data/v1.1`, then rebuilt in
   place before first use (noted in its DATACARD.md, checksums rewritten).
   Backup: `data/backup/v1.2_2026-12-12/`. List-only results (not changed):
-  `reports/audit2_list_only.md`. v1 and v1.1 kept for reference. Next:
-  XLM-R baseline on data/v1.2.
+  `reports/audit2_list_only.md`. v1 and v1.1 kept for reference.
+- Dataset v1.3 is current (2026-12-12): fixes from a second random sample of
+  50 test sentences (`reports/final_check_v1_2.md` section 5) and the same
+  patterns across the corpus: 12 edits / 25 change records in
+  `reports/curation_changes.csv` (tab "audit3"): description inside a name
+  (type word + "protect human rights" + name -> only the name), court or town
+  hall + ក្រុង/រាជធានី/ខេត្ត + city -> one ORG, សាធារណរដ្ឋ inside the Central
+  African Republic span, [កម្ពុជា ប្រជាធិបតេយ្យ] LOC, [វត្ត + name] LOC, and
+  missed names. 3 rows not applied (`curation_not_applied.csv`): New Delhi
+  (the segmenter glued its last vowel, U+17B8, to the next word, so no
+  whole-word span exists) and 2 court + country cases (4.9 rule 3: not a name). 2,000
+  sentences, 4,083 entities (PER 1,083, LOC 1,903, ORG 1,097); the same
+  split as v1 (largest ORG/LOC gap 2.5 points, dev and test ORG); checker
+  rows unchanged (4 errors, all known exceptions). `data/v1.3/` built with
+  `tools/split_dataset.py --split data/v1/split.json --version v1.3
+  --compare data/v1.2` (command in README). Backup:
+  `data/backup/v1.3_2026-12-12/`. List-only review (C1 unlabelled word after a
+  place/authority word, C2 unlabelled tokens within edit distance 2 of a
+  LOC/PER string): `reports/audit3_review.md`. v1, v1.1 and v1.2 kept for
+  reference. Next: XLM-R baseline on data/v1.3.
 
 Open:
 - 2010, 2011, 2013 and 2025 have few articles (7, 11, 3, 8).

@@ -1,6 +1,6 @@
 # KhmerAnnotate Annotation Guideline v2.2
 
-**Status:** v2.2 (12 Dec 2026). Adds the decisions made during curation of the main set. Rules marked **(v2.2)** are new or changed. Annotators labelled under v2.1; dataset v1.2, the curated version, follows v2.2 (Section 9). See Section 10 for the change log.
+**Status:** v2.2 (12 Dec 2026). Adds the decisions made during curation of the main set. Rules marked **(v2.2)** are new or changed. Annotators labelled under v2.1; dataset v1.3, the curated version, follows v2.2 (Section 9). See Section 10 for the change log.
 
 ## 1. Overview
 
@@ -111,6 +111,7 @@ Excluded type words: ប្រទេស, ខេត្ត, ក្រុង, ទ�
 - **(v2.2)** [កោះពេជ្រ]LOC (ពេជ្រ alone = "diamond") · [កោះកុង]LOC (province name) · [ភ្នំតាម៉ៅ]LOC · [ជ្រោយចង្វារ]LOC
 - **(v2.2)** [ឧបទ្វីបកូរ៉េ]LOC (កូរ៉េ alone = Korea) · [មហាសមុទ្រឥណ្ឌា]LOC (ឥណ្ឌា alone = India)
 - **(v2.2)** Directions that are part of the name stay inside: [សមុទ្រចិនខាងត្បូង]LOC · [កូរ៉េខាងជើង]LOC
+- **(v2.2)** [សាធារណរដ្ឋអាហ្វ្រិកកណ្ដាល]LOC (part of the country's name)
 
 Words that are part of a country's own name stay inside: [សហរដ្ឋអាមេរិក]LOC (United States).
 
@@ -200,6 +201,7 @@ When unsure, use two spans.
 | សន្ធិសញ្ញាទីក្រុង[ប៉ារីស]LOC (the Paris treaty) | LOC | Treaties get no label, but the city inside does |
 | ក្រុមហ៊ុន[ជប៉ុន]LOC (Japanese companies) | LOC | Generic "companies" + country |
 | **(v2.2)** យោធា[ឥណ្ឌា]LOC · កងទ័ព[ស.រ.អា.]LOC · រដ្ឋបាលរបស់ប្រធានាធិបតី[អាមេរិក]LOC · ព្រលានយន្តហោះ[ហូឡង់]LOC · សាកលវិទ្យាល័យនៅ[សហរដ្ឋអាមេរិក]LOC | LOC | Generic "military", "army", "administration", "airports", "a university" + country |
+| **(v2.2)** [កម្ពុជាប្រជាធិបតេយ្យ]LOC | LOC | A historical state name is LOC like any country |
 | **(v2.2)** ព្រំដែន[កម្ពុជា]LOC[វៀតណាម]LOC · ព្រំដែនខ្មែរ[ថៃ]LOC | LOC | A border is not a named place; the countries are LOC (ខ្មែរ = nationality, no label) |
 | ដុល្លារសហរដ្ឋអាមេរិក (US dollars) · ភាសាខ្មែរ · ជនជាតិចិន · សញ្ជាតិអាមេរិកាំង · ម្ហូបថៃ | O | Currency, language, nationality or style word |
 
@@ -213,6 +215,7 @@ Label by type, not by what the sentence says the name does:
 - **(v2.2)** A factory named after its company → the company is **ORG**, រោងចក្រ outside: រោងចក្រ [R.G Footwear]ORG.
 - **(v2.2)** Specific buildings: [សេតវិមាន]LOC (White House) · [វិមានរដ្ឋសភា]LOC. But មន្ទីររដ្ឋសភា ("at the National Assembly") → [រដ្ឋសភា]ORG, មន្ទីរ outside.
 - **(v2.2)** Embassies are institutions → **ORG**: [ស្ថានទូតកម្ពុជាប្រជាធិបតេយ្យ]ORG.
+- **(v2.2)** Pagodas: [វត្តគូសាង]LOC (type word inside, like other named sites)
 
 Heuristic: if the entity had a Wikipedia article, would it describe a place or an organization?
 
@@ -340,7 +343,7 @@ Notation: `[span]LABEL` marks an annotated span; all text outside brackets is `O
 - **Questions** that block you can go to the shared team channel, so everyone gets the same answer.
 - **Completion.** Mark each document as finished (✔) in INCEpTION and send a short "done" message at the end of each day.
 - **Quality checks happen after export, not during labelling:** the label checker runs on all files, agreement is measured on the four double-labeled files (37–40), and the guideline lead curates the result (Section 9).
-- **(v2.2) Curation.** After export, scripts listed candidate errors across all 40 files: strings labelled in one place but missed elsewhere, organization names with several span variants, organization type words never labelled, type-word and facility spans, checker errors, and all disagreements in files 37–40. The guideline lead decided each group in a curation workbook. A script then applied the decisions to a copy of the export and logged every change. Decisions that could not be applied mechanically were listed for manual review. The curated copy is dataset v1. A 20-row audit fixed 4 more spans (dataset v1.1), and a rule-based audit of the whole corpus produced dataset v1.2, the curated version (Section 9).
+- **(v2.2) Curation.** After export, scripts listed candidate errors across all 40 files: strings labelled in one place but missed elsewhere, organization names with several span variants, organization type words never labelled, type-word and facility spans, checker errors, and all disagreements in files 37–40. The guideline lead decided each group in a curation workbook. A script then applied the decisions to a copy of the export and logged every change. Decisions that could not be applied mechanically were listed for manual review. The curated copy is dataset v1. A 20-row audit fixed 4 more spans (dataset v1.1), a rule-based audit of the whole corpus produced dataset v1.2, and a second random sample produced dataset v1.3, the curated version (Section 9).
 
 ## 9. Changes from v1, pilot and curation results
 
@@ -361,9 +364,9 @@ Notation: `[span]LABEL` marks an annotated span; all text outside brackets is `O
 
 **(v2.2) Curation.** The curation script made 784 span changes (583 added, 151 removed, 50 relabelled; a boundary change counts as one removal plus one addition). Ten open questions and fifteen manual-review rows were then decided by the guideline lead and applied in a follow-up round (29 change records). A final audit of 20 random changes and 6 unverified names found 4 more wrong spans, fixed in dataset v1.1 (6 change records). Label-checker errors fell from 132 (counted on the 44 annotator versions, so files 37–40 count twice) to 4 (on the 40 curated files); all 4 are known exceptions (punctuation glued to a token by the segmenter, one segmentation case, one span the curation kept on purpose). Validation found no issues in any of the 40 files.
 
-**(v2.2) Dataset v1.2.** 2,000 sentences, 4,083 entities (PER 1,083, LOC 1,906, ORG 1,094). Split 80/10/10 by article, so every sentence of an article is in the same split: train 1,600 sentences (387 articles), dev 200 (47), test 200 (50). The split uses seed 44, the first seed for which each label's share in dev and test is within 5 percentage points of train (largest gap in v1.2: 2.6 points, dev ORG). v1.1 and v1.2 keep the v1 split. v1.1 fixed 4 wrong spans found in a 20-row audit. v1.2 applies the v2.2 rules to the whole corpus: a rule-based audit led to 81 edits (182 change records), mostly ORG spans that should be split into body + country or reduced to the country. In a random sample of 30 v1.2 sentences, 1 span was wrong (since fixed).
+**(v2.2) Dataset v1.3.** 2,000 sentences, 4,083 entities (PER 1,083, LOC 1,903, ORG 1,097). Split 80/10/10 by article, so every sentence of an article is in the same split: train 1,600 sentences (387 articles), dev 200 (47), test 200 (50). The split uses seed 44, the first seed for which each label's share in dev and test is within 5 percentage points of train (largest gap in v1.3: 2.5 points, dev ORG and test ORG). v1.1, v1.2 and v1.3 keep the v1 split. v1.1 fixed 4 wrong spans found in a 20-row audit. v1.2 applies the v2.2 rules to the whole corpus: a rule-based audit led to 81 edits (182 change records), mostly ORG spans that should be split into body + country or reduced to the country. In a random sample of 30 v1.2 sentences, 1 span was wrong (since fixed). A second random sample of 50 test sentences found 8 wrong spans (missed names, a court split from its city, a description inside a name, a state name labelled ORG, a missing country-name word and a pagoda type word); v1.3 fixes seven of them and the same patterns across the corpus (12 edits). The eighth, New Delhi, is not fixed: the word segmenter joined its last letter to the next word, so the name cannot be labelled as whole words.
 
-**Note for the report:** the second pilot annotator was the project lead. Choosing "label by type" over v1's role test trades some semantic detail (a country acting as a government) for consistency across six annotators. **(v2.2)** The agreement figures above were measured under v2.1, before curation; dataset v1.2 follows v2.2.
+**Note for the report:** the second pilot annotator was the project lead. Choosing "label by type" over v1's role test trades some semantic detail (a country acting as a government) for consistency across six annotators. **(v2.2)** The agreement figures above were measured under v2.1, before curation; dataset v1.3 follows v2.2.
 
 ## 10. Change log
 
@@ -372,4 +375,4 @@ Notation: `[span]LABEL` marks an annotated span; all text outside brackets is `O
 | 4 Dec 2026 | v2 | Released after the pilot (Section 9) |
 | 5 Dec 2026 | v2 | 4.7 exception: type word that is part of the real name stays inside the span |
 | 7 Dec 2026 | v2.1 | Wording only: export vs IOB2 (1), warm-up and facts-vs-labels (8), warm-up results (9) |
-| 12 Dec 2026 | v2.2 | Curation decisions: role words before an organization (4.1); borders, armed forces and generic bodies + country (5.1); abbreviation dots and variants (3.2, 4.4); more location type words and exceptions (4.2); type word directly before a name vs description in between (4.3, 4.7); country splits (4.8); councils, courts and generic bodies (4.9); facilities, buildings and embassies (5.2); brands, Khmer Rouge tribunal, shortened party names, Islamic State, Palestinian Authority, កណ្ដាល (5.3); ក្រុមហ៊ុន before a company name always inside, ICC/Oxford/Unicef and media-word examples (4.7); never-label additions (6); curation procedure, main-set agreement and dataset v1.2 (8, 9) |
+| 12 Dec 2026 | v2.2 | Curation decisions: role words before an organization (4.1); borders, armed forces and generic bodies + country (5.1); abbreviation dots and variants (3.2, 4.4); more location type words and exceptions (4.2); type word directly before a name vs description in between (4.3, 4.7); country splits (4.8); councils, courts and generic bodies (4.9); facilities, buildings and embassies (5.2); brands, Khmer Rouge tribunal, shortened party names, Islamic State, Palestinian Authority, កណ្ដាល (5.3); ក្រុមហ៊ុន before a company name always inside, ICC/Oxford/Unicef and media-word examples (4.7); never-label additions (6); curation procedure, main-set agreement and dataset v1.3 (8, 9); Central African Republic (4.2), Democratic Kampuchea (5.1), pagodas (5.2) |

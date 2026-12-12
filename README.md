@@ -561,7 +561,7 @@ sha256sum -c SHA256SUMS
 use the backup of the curated files made before the split,
 `data/backup/curated_v1_2026-12-12`, in place of `data/curated`.
 
-### Dataset v1.1 (current)
+### Dataset v1.1
 
 v1.1 fixes a few labels found in the audit (tab "audit" in
 `reports/curation_changes.csv`) and keeps the v1 split exactly: no article
@@ -581,6 +581,25 @@ python tools/split_dataset.py data/curated --out data/v1.1 `
 
 Check it the same way: `cd data/v1.1` and `sha256sum -c SHA256SUMS`. A later
 fix becomes v1.2.
+
+### Dataset v1.3 (current)
+
+v1.2 and v1.3 fix more labels found in later checks (tabs "audit2" and
+"audit3" in `reports/curation_changes.csv`). Both keep the v1 split exactly.
+v1.3 has 2,000 sentences and 4,083 entities (PER 1,083, LOC 1,903,
+ORG 1,097). v1, v1.1 and v1.2 are kept for reference.
+
+To rebuild it:
+
+```powershell
+python tools/split_dataset.py data/curated --out data/v1.3 `
+    --split data/v1/split.json --version v1.3 --compare data/v1.2 `
+    --guideline v2.2 --source-note "data/curated/ after curation + follow-up + audit + audit2 + audit3 fixes" `
+    --date 2026-12-12
+```
+
+Check it the same way: `cd data/v1.3` and `sha256sum -c SHA256SUMS`. A later
+fix becomes v1.4.
 
 ## Baseline XLM-R model (baseline/)
 
