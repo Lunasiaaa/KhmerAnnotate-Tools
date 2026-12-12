@@ -1,6 +1,6 @@
 # KhmerAnnotate Annotation Guideline v2.2
 
-**Status:** v2.2 (DRAFT, 12 Dec 2026). Adds the decisions made during curation of the main set. Rules marked **(v2.2)** are new or changed. Annotators labelled under v2.1; dataset v1 was curated to v2.2 (Section 9). See Section 10 for the change log.
+**Status:** v2.2 (12 Dec 2026). Adds the decisions made during curation of the main set. Rules marked **(v2.2)** are new or changed. Annotators labelled under v2.1; dataset v1 was curated to v2.2 (Section 9). See Section 10 for the change log.
 
 ## 1. Overview
 
@@ -149,7 +149,9 @@ Words that are part of a country's own name stay inside: [សហរដ្ឋអ�
 
 **Exception: the Khmer word translates part of the real name.** If the organization's real name contains that word (Council, Party, Ministry…), it is a type word and stays inside the span (4.3): [ក្រុមប្រឹក្សា ACC]ORG, because ACC is the American Chemistry *Council*. Test: does the word appear in the organization's full name? Yes → include it. No → it is only a description → leave it out.
 
-- **(v2.2)** [ក្រុមហ៊ុន Chevron]ORG (Chevron *Corporation*) · [សាកលវិទ្យាល័យ Johns Hopkins]ORG (Johns Hopkins *University*) · [សហជីបកម្ពុជា CCU]ORG (*Cambodian* Confederation of *Unions*)
+- **(v2.2)** [ក្រុមហ៊ុន Chevron]ORG (Chevron *Corporation*) · [សាកលវិទ្យាល័យ Johns Hopkins]ORG (Johns Hopkins *University*) · [សាកលវិទ្យាល័យ Oxford]ORG (*University* of Oxford) · [តុលាការ ICC]ORG (International Criminal *Court*) · [សហជីបកម្ពុជា CCU]ORG (*Cambodian* Confederation of *Unions*)
+- **(v2.2)** ក្រុមហ៊ុន directly before a company name is always inside, because a company's legal name contains Co., Corp., Ltd, PLC or Group: [ក្រុមហ៊ុន AstraZeneca]ORG · [ក្រុមហ៊ុន KrisEnergy Group]ORG.
+- **(v2.2)** Names without the word stay outside: អង្គការ [Unicef]ORG (United Nations Children's *Fund*) · អង្គការ [C4ADS]ORG.
 
 **4.8 "Of X" inside an organization name (project decision).** If "of X" is part of the organization's official name (it would appear on the organization's own logo or letterhead), it stays inside the ORG span. If it only tells the reader which country the organization belongs to, it is a separate LOC span.
 
@@ -168,7 +170,7 @@ When unsure, use two spans.
    - [ក្រុមប្រឹក្សាជាតិប្រាក់ឈ្នួលអប្បបរមា]ORG · [ក្រុមប្រឹក្សាសហប្រតិបត្តិការឈូងសមុទ្រ]ORG (Gulf Cooperation Council)
    - If the owner is a country, split it off (4.8).
 2. **Local court or town hall + city = one ORG span** (the city is part of the official name): [សាលាដំបូងរាជធានីភ្នំពេញ]ORG · [តុលាការក្រុងភ្នំពេញ]ORG · [សាលាក្រុងបាងកក]ORG · [សាលារាជធានី]ORG (Phnom Penh City Hall).
-3. **No name, owner or city → no label:** សាលាក្រុង, ធនាគារកណ្ដាល, តុលាការ, ពន្ធនាគារ, សហជីព, គណបក្សប្រឆាំង, "a peace commission".
+3. **No name, owner or city → no label:** សាលាក្រុង, ធនាគារកណ្ដាល, តុលាការ, ពន្ធនាគារ, សហជីព, គណបក្សប្រឆាំង, "a peace commission". A country after a word for many bodies is still not a name: តុលាការ[កម្ពុជា]LOC ("Cambodia's courts"). A country has one central bank, so ធនាគារកណ្ដាល + country is ORG + LOC (4.8).
 4. **Part of a court:** a chamber (ក្រុមប្រឹក្សាជំនុំជម្រះ) is not labelled; label the court it belongs to.
 5. **Ministries:** a ministry name is ORG as written, short or full: [ក្រសួងអប់រំ]ORG · [ក្រសួងសាធារណការនិងដឹកជញ្ជូន]ORG. A country after it is a separate LOC (4.8).
 
@@ -221,6 +223,7 @@ Heuristic: if the entity had a Wikipedia article, would it describe a place or a
 | **(v2.2)** Brands and platforms | A brand or platform is the company → ORG. | [ហ្វេសប៊ុក]ORG (ទំព័រ outside) · [Twitter]ORG · [BMW]ORG · [BYD]ORG |
 | Khmer Rouge | Always ORG, also in "Khmer Rouge leaders". | អតីតមេដឹកនាំ[ខ្មែរក្រហម]ORG · **(v2.2)** របប[ខ្មែរក្រហម]ORG (របប outside) |
 | **(v2.2)** Khmer Rouge tribunal | One ORG span, a different entity from the Khmer Rouge. | [តុលាការខ្មែរក្រហម]ORG |
+| **(v2.2)** Party names shortened in a list or used for members | Still ORG; ពួក outside. Democracy as a system stays O (6). | [គណបក្សសាធារណរដ្ឋ]ORG និង[ប្រជាធិបតេយ្យ]ORG ("the Republican and Democratic parties") · ពួក[ប្រជាធិបតេយ្យ]ORG ("the Democrats") |
 | **(v2.2)** Islamic State | ORG; ពួក/ក្រុម before it are outside. | ពួក[រដ្ឋឥស្លាម]ORG · ក្រុម[រដ្ឋឥស្លាម]ORG |
 | **(v2.2)** Palestinian Authority | The official governing body is ORG. | [អាជ្ញាធរប៉ាឡេស្ទីន]ORG |
 | **(v2.2)** កណ្ដាល | LOC only as the province, directly after ខេត្ត; otherwise it means "central". | ខេត្ត[កណ្ដាល]LOC · ធនាគារកណ្ដាល → O |
@@ -350,7 +353,9 @@ Notation: `[span]LABEL` marks an annotated span; all text outside brackets is `O
 
 **(v2.2) Main set agreement (before curation, labelled under v2.1).** On the four double-labeled files (37–40), span-level F1 was 0.79 and token-level κ was 0.81 (F1 by label: PER 0.95, LOC 0.81, ORG 0.54). ORG remained the weakest label; most ORG disagreements were span boundaries (type words, descriptions, "of X") and generic bodies, which the v2.2 rules in 4.3, 4.7, 4.8 and 4.9 address.
 
-**(v2.2) Curation.** After the curation workbook was applied, a follow-up round of decisions by the guideline lead added 29 rows to the curation change log (tab "follow-up"; a boundary change counts as one removal plus one addition).
+**(v2.2) Curation.** The curation script made 784 span changes (583 added, 151 removed, 50 relabelled; a boundary change counts as one removal plus one addition). Ten open questions and fifteen manual-review rows were then decided by the guideline lead and applied in a follow-up round (29 change records, tab "follow-up"). Label-checker errors fell from 132 to 4; all 4 are known exceptions (punctuation glued to a token by the segmenter, one segmentation case, one span the curation kept on purpose). Validation found no issues in any of the 40 files.
+
+**(v2.2) Dataset v1.** 2,000 sentences, 4,049 entities (PER 1,083, LOC 1,847, ORG 1,119). Split 80/10/10 by article, so every sentence of an article is in the same split: train 1,600 sentences (387 articles), dev 200 (47), test 200 (50). The split uses seed 44, the first seed for which each label's share in dev and test is within 5 percentage points of train (largest gap: 2.3 points, dev ORG).
 
 **Note for the report:** the second pilot annotator was the project lead. Choosing "label by type" over v1's role test trades some semantic detail (a country acting as a government) for consistency across six annotators. **(v2.2)** The agreement figures above were measured under v2.1, before curation; dataset v1 follows v2.2.
 
@@ -361,4 +366,4 @@ Notation: `[span]LABEL` marks an annotated span; all text outside brackets is `O
 | 4 Dec 2026 | v2 | Released after the pilot (Section 9) |
 | 5 Dec 2026 | v2 | 4.7 exception: type word that is part of the real name stays inside the span |
 | 7 Dec 2026 | v2.1 | Wording only: export vs IOB2 (1), warm-up and facts-vs-labels (8), warm-up results (9) |
-| 12 Dec 2026 | v2.2 | Curation decisions: abbreviation dots and variants (3.2, 4.4); more location type words and exceptions (4.2); type word directly before a name vs description in between (4.3, 4.7); country splits (4.8); councils, courts and generic bodies (4.9); facilities, buildings and embassies (5.2); brands, Khmer Rouge tribunal, Islamic State, Palestinian Authority, កណ្ដាល (5.3); never-label additions (6); curation procedure and main-set agreement (8, 9) |
+| 12 Dec 2026 | v2.2 | Curation decisions: abbreviation dots and variants (3.2, 4.4); more location type words and exceptions (4.2); type word directly before a name vs description in between (4.3, 4.7); country splits (4.8); councils, courts and generic bodies (4.9); facilities, buildings and embassies (5.2); brands, Khmer Rouge tribunal, shortened party names, Islamic State, Palestinian Authority, កណ្ដាល (5.3); ក្រុមហ៊ុន before a company name always inside, ICC/Oxford/Unicef examples (4.7); never-label additions (6); curation procedure, main-set agreement and dataset v1 (8, 9) |
