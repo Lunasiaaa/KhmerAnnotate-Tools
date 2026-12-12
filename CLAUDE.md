@@ -244,7 +244,7 @@ Done:
   check); 1,600/200/200 sentences, 387/47/50 articles. Backup of the curated
   files: `data/backup/curated_v1_2026-12-12/`. `data/v1/` is never edited;
   a later fix becomes v1.1. v1 is kept for reference.
-- Dataset v1.1 is current (2026-12-12): audit fixes in `data/curated/`
+- Dataset v1.1 (2026-12-12, kept for reference): audit fixes in `data/curated/`
   (6 rows, tab "audit": EP not ORG x2, [ទូរទស្សន៍ CCTV] ORG, Latin "Hello VOA"
   -> [VOA] ORG only); 4 train sentences differ from v1. 2,000 sentences,
   4,047 entities (PER 1,083, LOC 1,847, ORG 1,117); the same split as v1
@@ -255,7 +255,21 @@ Done:
   `data/backup/v1.1_2026-12-12/`. Report-only audit list (8 Latin ORG names
   after a media word, not changed): `reports/audit_v1_1_report_only.md`.
   Rebuilding v1 needs `data/backup/curated_v1_2026-12-12` (data/curated has
-  changed). Next: XLM-R baseline on data/v1.1.
+  changed).
+- Dataset v1.2 is current (2026-12-12): a rule-based audit of the whole
+  corpus against guideline v2.2 (`reports/final_audit.md`), 81 edits / 182
+  change records in `reports/curation_changes.csv` (tab "audit2"): ORG
+  body + country split (4.8) or reduced to the country (government,
+  authority, military + place), never-label spans removed, border spans
+  -> one LOC per country, media words before CNN/ABC outside (4.7), and
+  the section-3/6 decisions. 2,000 sentences, 4,083 entities (PER 1,083,
+  LOC 1,906, ORG 1,094); the same split as v1 (largest ORG/LOC gap 2.6
+  points, dev ORG). `data/v1.2/` built with `tools/split_dataset.py --split
+  data/v1/split.json --version v1.2 --compare data/v1.1`, then rebuilt in
+  place before first use (noted in its DATACARD.md, checksums rewritten).
+  Backup: `data/backup/v1.2_2026-12-12/`. List-only results (not changed):
+  `reports/audit2_list_only.md`. v1 and v1.1 kept for reference. Next:
+  XLM-R baseline on data/v1.2.
 
 Open:
 - 2010, 2011, 2013 and 2025 have few articles (7, 11, 3, 8).
