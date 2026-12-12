@@ -271,7 +271,7 @@ Done:
   `reports/audit2_list_only.md`. v1 and v1.1 kept for reference.
 - Dataset v1.3 is current (2026-12-12): fixes from a second random sample of
   50 test sentences (`reports/final_check_v1_2.md` section 5) and the same
-  patterns across the corpus: 41 edits / 71 change records in
+  patterns across the corpus: 42 edits / 74 change records in
   `reports/curation_changes.csv` (tab "audit3"): description inside a name
   (type word + "protect human rights" + name -> only the name), court or town
   hall + ក្រុង/រាជធានី/ខេត្ត + city -> one ORG, សាធារណរដ្ឋ inside the Central
@@ -281,12 +281,13 @@ Done:
   known exception: its last vowel U+17B8 is glued to the next word), names
   from `reports/audit3_review.md`, union/association names, and every other
   occurrence of an ORG-labelled string made the same ORG span (workbook
-  "skip" strings and generic uses left). Not applied
-  (`curation_not_applied.csv`): 2 court + country cases (4.9 rule 3), a
-  journalists' "alliance" that may not be a name, and China Railway (one
-  span in one sentence, ORG + LOC in another). 2,000 sentences, 4,097
-  entities (PER 1,083, LOC 1,900, ORG 1,114); the same split as v1 (largest
-  ORG/LOC gap 2.2 points, dev ORG); rebuilt in place before first use
+  "skip" strings and generic uses left); row R3: China Railway as one
+  ORG span (its own name includes China, 4.8). Not applied
+  (`curation_not_applied.csv`): 2 court + country cases (4.9 rule 3); the
+  journalists' "alliance" in voa_khmer_v1-6985013-0006 stays unlabelled
+  (decided: it describes forming an alliance, not a name). 2,000 sentences,
+  4,096 entities (PER 1,083, LOC 1,899, ORG 1,114); the same split as v1 (largest
+  ORG/LOC gap 2.2 points, dev ORG); rebuilt in place twice before first use
   (noted in its DATACARD.md); checker
   rows unchanged (4 errors, all known exceptions). `data/v1.3/` built with
   `tools/split_dataset.py --split data/v1/split.json --version v1.3
