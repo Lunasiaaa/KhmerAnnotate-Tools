@@ -496,6 +496,34 @@ python checker/dataset_stats.py exports/final --by-file --json reports/dataset_s
 The tests use small synthetic files in `tests/fixtures/checker/` (made with
 INCEpTION's own exporters; no real data).
 
+### Apply the curation decisions
+
+`tools/apply_curation.py` reads the official version of each main file from an
+unzipped INCEpTION project export and applies the curation workbook:
+
+- For files 37-40 it makes one gold version: the spans both annotators agree
+  on, plus the "final" column of the Disagreements tabs.
+- It applies the other tabs in this order: Checker errors, Type words +
+  facilities, ORG multi-variant, ORG never labelled, Missed by string.
+- A fix for one sentence wins over a later rule for a whole string. When they
+  clash, the clash is logged.
+- A decision it cannot apply exactly (the text is not found as whole words, or
+  it is unclear) is listed, never guessed.
+
+```powershell
+python tools/apply_curation.py --export data/exports/<project export> `
+    --workbook data/curation/curation_workbook.xlsx --source data/samples/inception `
+    --out data/curated --reports reports --questions data/curation/curation_questions.md
+```
+
+It writes `data/curated/main_XX.conllu` (the source CoNLL-U with `NER=<IOB2
+tag>` in MISC; every checker tool reads it) and these files in `reports/`:
+
+- `curation_changes.csv`
+- `curation_not_applied.csv`
+- `curation_summary.md` (label checker before and after, validation and
+  statistics)
+
 ## Baseline XLM-R model (baseline/)
 
 Fine-tunes `xlm-roberta-base` (or `microsoft/mdeberta-v3-base`) on the frozen

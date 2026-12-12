@@ -39,7 +39,7 @@ See `README.md` for usage of each script.
 
 ## Current state (update this section after each piece of work)
 
-Last updated: 2026-12-04
+Last updated: 2026-12-12
 
 v1 uses VOA only. Wikipedia and ODC scrapers are kept on branch
 future/other-sources (not used in v1).
@@ -221,6 +221,18 @@ Done:
   exact span P/R/F1 + error categories + UTF-8 HTML error report + 4x 300-DPI
   charts, and supports local `--dry-run` without PyTorch. Tests in
   `tests/test_baseline.py` (incl. real INCEpTION fixtures).
+- Curation applied (2026-12-12): `tools/apply_curation.py` (tests in
+  `tests/test_apply_curation.py`). It reads the official versions from the
+  INCEpTION project export (2026-12-12; byte-identical to the verified
+  2026-12-07 versions), builds gold for 37-40 (agreed spans + Disagreements
+  "final"), applies the workbook tabs in order, locks row-level fixes
+  against later string-level tabs, and lists (never guesses) decisions it
+  cannot apply. Output `data/curated/main_01..40.conllu` (NER= in MISC):
+  2,000 sentences, 4,044 entities (PER 1,083, LOC 1,849, ORG 1,112).
+  784 span changes, 9 decisions not applied (2 conflicts), label checker
+  errors 132 -> 4 (all known exceptions). Open questions for the guideline
+  lead: `data/curation/curation_questions.md` (10 items). Next: freeze
+  dataset v1 (80/10/10 by article).
 
 Open:
 - 2010, 2011, 2013 and 2025 have few articles (7, 11, 3, 8).
