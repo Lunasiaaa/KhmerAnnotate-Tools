@@ -271,16 +271,23 @@ Done:
   `reports/audit2_list_only.md`. v1 and v1.1 kept for reference.
 - Dataset v1.3 is current (2026-12-12): fixes from a second random sample of
   50 test sentences (`reports/final_check_v1_2.md` section 5) and the same
-  patterns across the corpus: 12 edits / 25 change records in
+  patterns across the corpus: 41 edits / 71 change records in
   `reports/curation_changes.csv` (tab "audit3"): description inside a name
   (type word + "protect human rights" + name -> only the name), court or town
   hall + ក្រុង/រាជធានី/ខេត្ត + city -> one ORG, សាធារណរដ្ឋ inside the Central
   African Republic span, [កម្ពុជា ប្រជាធិបតេយ្យ] LOC, [វត្ត + name] LOC, and
-  missed names. 3 rows not applied (`curation_not_applied.csv`): New Delhi
-  (the segmenter glued its last vowel, U+17B8, to the next word, so no
-  whole-word span exists) and 2 court + country cases (4.9 rule 3: not a name). 2,000
-  sentences, 4,083 entities (PER 1,083, LOC 1,903, ORG 1,097); the same
-  split as v1 (largest ORG/LOC gap 2.5 points, dev and test ORG); checker
+  missed names; round 2 (rows R2-…, `reports/audit3_fixes_round2.md`):
+  LICADHO without its description, New Delhi as the closest span (3.7,
+  known exception: its last vowel U+17B8 is glued to the next word), names
+  from `reports/audit3_review.md`, union/association names, and every other
+  occurrence of an ORG-labelled string made the same ORG span (workbook
+  "skip" strings and generic uses left). Not applied
+  (`curation_not_applied.csv`): 2 court + country cases (4.9 rule 3), a
+  journalists' "alliance" that may not be a name, and China Railway (one
+  span in one sentence, ORG + LOC in another). 2,000 sentences, 4,097
+  entities (PER 1,083, LOC 1,900, ORG 1,114); the same split as v1 (largest
+  ORG/LOC gap 2.2 points, dev ORG); rebuilt in place before first use
+  (noted in its DATACARD.md); checker
   rows unchanged (4 errors, all known exceptions). `data/v1.3/` built with
   `tools/split_dataset.py --split data/v1/split.json --version v1.3
   --compare data/v1.2` (command in README). Backup:

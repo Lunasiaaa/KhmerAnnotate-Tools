@@ -586,8 +586,8 @@ fix becomes v1.2.
 
 v1.2 and v1.3 fix more labels found in later checks (tabs "audit2" and
 "audit3" in `reports/curation_changes.csv`). Both keep the v1 split exactly.
-v1.3 has 2,000 sentences and 4,083 entities (PER 1,083, LOC 1,903,
-ORG 1,097). v1, v1.1 and v1.2 are kept for reference.
+v1.3 has 2,000 sentences and 4,097 entities (PER 1,083, LOC 1,900,
+ORG 1,114). v1, v1.1 and v1.2 are kept for reference.
 
 To rebuild it:
 
