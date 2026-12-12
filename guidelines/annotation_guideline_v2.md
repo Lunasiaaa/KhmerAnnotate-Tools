@@ -152,6 +152,7 @@ Words that are part of a country's own name stay inside: [សហរដ្ឋអ�
 - **(v2.2)** [ក្រុមហ៊ុន Chevron]ORG (Chevron *Corporation*) · [សាកលវិទ្យាល័យ Johns Hopkins]ORG (Johns Hopkins *University*) · [សាកលវិទ្យាល័យ Oxford]ORG (*University* of Oxford) · [តុលាការ ICC]ORG (International Criminal *Court*) · [សហជីបកម្ពុជា CCU]ORG (*Cambodian* Confederation of *Unions*)
 - **(v2.2)** ក្រុមហ៊ុន directly before a company name is always inside, because a company's legal name contains Co., Corp., Ltd, PLC or Group: [ក្រុមហ៊ុន AstraZeneca]ORG · [ក្រុមហ៊ុន KrisEnergy Group]ORG.
 - **(v2.2)** Names without the word stay outside: អង្គការ [Unicef]ORG (United Nations Children's *Fund*) · អង្គការ [C4ADS]ORG.
+- **(v2.2)** The same test applies to media words (ទូរទស្សន៍ TV, វិទ្យុ radio, កាសែត newspaper): [ទូរទស្សន៍ CCTV]ORG (China Central *Television*), but កាសែត [The New York Times]ORG · ទូរទស្សន៍ [CNN]ORG · ទូរទស្សន៍ [CBS News]ORG.
 
 **4.8 "Of X" inside an organization name (project decision).** If "of X" is part of the organization's official name (it would appear on the organization's own logo or letterhead), it stays inside the ORG span. If it only tells the reader which country the organization belongs to, it is a separate LOC span.
 
@@ -244,10 +245,11 @@ Cases not resolved by the above: make a best guess and move on (Section 8).
 - **Nationalities, languages, religions:** ខ្មែរ, អាមេរិកាំង, ព្រះពុទ្ធសាសនា, **(v2.2)** ឥស្លាម, and អារ៉ាប់ used as an adjective (ប្រទេសអារ៉ាប់ = "an Arab country")
 - **(v2.2) Ethnic and religious groups:** ខ្មែរក្រោម, Yazidi, Shi'ite, Hispanic
 - **Laws, treaties, products, events, projects:** ច្បាប់ស្តីពី…, iPhone, ការបោះឆ្នោត (names inside them are still labeled). **(v2.2)** Also:
-  - schemes and programmes: EBA, GSP, PPP, MPP, radio programmes (ហេឡូវីអូអេ), apps
+  - schemes and programmes: EBA, GSP, PPP, MPP, radio programmes (ហេឡូវីអូអេ; in « Hello [VOA]ORG » only the outlet is labelled), apps
   - agreements: COC, FLEGT VPA, TPP
   - laws: FCPA, FEPA, DACA, រដ្ឋធម្មនុញ្ញ
-  - weapons, ships and flights: THAAD, USS …, MH17
+  - weapons, ships and flights: THAAD, USS Fitzgerald, ACX Crystal, MH17
+  - technologies and technical terms: EP (electric propulsion), AI
   - statue and artwork titles: រូបចម្លាក់ «ព្រះស្កន្ទគង់លើក្ងោក»
 - **Directions and unnamed areas:** ភាគខាងជើង, តាមព្រំដែន, **(v2.2)** តំបន់ពាយ័ព្យ (unless the direction is part of a name, 4.2)
 
@@ -353,9 +355,9 @@ Notation: `[span]LABEL` marks an annotated span; all text outside brackets is `O
 
 **(v2.2) Main set agreement (before curation, labelled under v2.1).** On the four double-labeled files (37–40), span-level F1 was 0.79 and token-level κ was 0.81 (F1 by label: PER 0.95, LOC 0.81, ORG 0.54). ORG remained the weakest label; most ORG disagreements were span boundaries (type words, descriptions, "of X") and generic bodies, which the v2.2 rules in 4.3, 4.7, 4.8 and 4.9 address.
 
-**(v2.2) Curation.** The curation script made 784 span changes (583 added, 151 removed, 50 relabelled; a boundary change counts as one removal plus one addition). Ten open questions and fifteen manual-review rows were then decided by the guideline lead and applied in a follow-up round (29 change records, tab "follow-up"). Label-checker errors fell from 132 to 4; all 4 are known exceptions (punctuation glued to a token by the segmenter, one segmentation case, one span the curation kept on purpose). Validation found no issues in any of the 40 files.
+**(v2.2) Curation.** The curation script made 784 span changes (583 added, 151 removed, 50 relabelled; a boundary change counts as one removal plus one addition). Ten open questions and fifteen manual-review rows were then decided by the guideline lead and applied in a follow-up round (29 change records). A final audit of 20 random changes and 6 unverified names found 4 more wrong spans, fixed in dataset v1.1 (6 change records). Label-checker errors fell from 132 to 4; all 4 are known exceptions (punctuation glued to a token by the segmenter, one segmentation case, one span the curation kept on purpose). Validation found no issues in any of the 40 files.
 
-**(v2.2) Dataset v1.** 2,000 sentences, 4,049 entities (PER 1,083, LOC 1,847, ORG 1,119). Split 80/10/10 by article, so every sentence of an article is in the same split: train 1,600 sentences (387 articles), dev 200 (47), test 200 (50). The split uses seed 44, the first seed for which each label's share in dev and test is within 5 percentage points of train (largest gap: 2.3 points, dev ORG).
+**(v2.2) Dataset v1.1.** 2,000 sentences, 4,047 entities (PER 1,083, LOC 1,847, ORG 1,117). Split 80/10/10 by article, so every sentence of an article is in the same split: train 1,600 sentences (387 articles), dev 200 (47), test 200 (50). The split uses seed 44, the first seed for which each label's share in dev and test is within 5 percentage points of train (largest gap: 2.4 points, dev ORG). v1.1 keeps the v1 split and fixes the 4 wrong spans found in the final audit (two spans of a technical term wrongly labelled ORG, one TV-network span too short, one radio-programme span reduced to the outlet name).
 
 **Note for the report:** the second pilot annotator was the project lead. Choosing "label by type" over v1's role test trades some semantic detail (a country acting as a government) for consistency across six annotators. **(v2.2)** The agreement figures above were measured under v2.1, before curation; dataset v1 follows v2.2.
 
@@ -366,4 +368,4 @@ Notation: `[span]LABEL` marks an annotated span; all text outside brackets is `O
 | 4 Dec 2026 | v2 | Released after the pilot (Section 9) |
 | 5 Dec 2026 | v2 | 4.7 exception: type word that is part of the real name stays inside the span |
 | 7 Dec 2026 | v2.1 | Wording only: export vs IOB2 (1), warm-up and facts-vs-labels (8), warm-up results (9) |
-| 12 Dec 2026 | v2.2 | Curation decisions: abbreviation dots and variants (3.2, 4.4); more location type words and exceptions (4.2); type word directly before a name vs description in between (4.3, 4.7); country splits (4.8); councils, courts and generic bodies (4.9); facilities, buildings and embassies (5.2); brands, Khmer Rouge tribunal, shortened party names, Islamic State, Palestinian Authority, កណ្ដាល (5.3); ក្រុមហ៊ុន before a company name always inside, ICC/Oxford/Unicef examples (4.7); never-label additions (6); curation procedure, main-set agreement and dataset v1 (8, 9) |
+| 12 Dec 2026 | v2.2 | Curation decisions: abbreviation dots and variants (3.2, 4.4); more location type words and exceptions (4.2); type word directly before a name vs description in between (4.3, 4.7); country splits (4.8); councils, courts and generic bodies (4.9); facilities, buildings and embassies (5.2); brands, Khmer Rouge tribunal, shortened party names, Islamic State, Palestinian Authority, កណ្ដាល (5.3); ក្រុមហ៊ុន before a company name always inside, ICC/Oxford/Unicef and media-word examples (4.7); never-label additions (6); curation procedure, main-set agreement and dataset v1.1 (8, 9) |
