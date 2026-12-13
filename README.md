@@ -19,8 +19,8 @@ raw text      Unicode      label       QA and     XLM-R NER
 | `cleaner/` | Clean hidden characters, fix Khmer typing order and vowel encoding, split sentences | Ready (words are split by `tools/segment.py`) |
 | `guidelines/` | Khmer annotation rulebook | v2.2 is current (`annotation_guideline_v2.md`); v1 is kept only as the pre-pilot history |
 | `checker/` | Flag annotation mistakes and measure agreement | Ready (see "Check annotations") |
-| `baseline/` | Baseline XLM-RoBERTa NER model (TSV 3 / CoNLL-2002 train, eval, charts, HTML report) | Ready (see "Baseline XLM-R model") |
-| `data/` | Local raw and processed data (not committed) | Shared on Hugging Face |
+| `baseline/` | Baseline XLM-RoBERTa NER model (TSV 3 / CoNLL-2002 train, eval, charts, HTML report) | Done on dataset v1.3: test F1 0.920 ± 0.007 (3 seeds); demo ready (see "Baseline XLM-R model") |
+| `data/` | Local raw and processed data (not committed) | Raw text shared on Hugging Face; dataset v1.3 is final; its Hugging Face release waits for the licence check |
 
 ## Data source
 
@@ -613,6 +613,12 @@ python baseline/run_seeds.py --data-dir data/v1.3 --seeds 1 2 3 --output-dir out
 
 It needs a GPU: see `baseline/README_KAGGLE.md` to run it on Kaggle, and
 `baseline/README.md` for the settings and output files.
+
+Result on the v1.3 test set (mean ± std over seeds 1-3): micro F1
+0.920 ± 0.007 (PER 0.962 ± 0.003, LOC 0.942 ± 0.008, ORG 0.846 ± 0.027); best
+dev F1 0.946 ± 0.003. Full table in `baseline/README.md`. To tag new text,
+split it into words first: `tools/txt_to_jsonl.py` -> `tools/segment.py` ->
+`baseline/predict.py` (steps in `baseline/README.md`, section 4).
 
 The scripts read **WebAnno TSV 3** (`.tsv`, the team's export format), and
 also **CoNLL-2002** (`.conll`, with `--source data/samples/inception` to keep

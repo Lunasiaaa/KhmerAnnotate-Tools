@@ -305,8 +305,19 @@ Done:
   `warmup_ratio`; the ratio is now passed as `warmup_steps`. CPU smoke test
   (`--limit-train 50 --epochs 1`) runs end to end. Kaggle: the zip is
   outside the repo (code + data/v1.3 + `kaggle_baseline.ipynb`), steps in
-  `baseline/README_KAGGLE.md` (private dataset, one GPU). Next: run it on
-  Kaggle.
+  `baseline/README_KAGGLE.md` (private dataset, one GPU).
+- Baseline done (2026-12-13, Kaggle T4, about 2.5 min per seed): test micro
+  F1 0.920 ± 0.007 (PER 0.962, LOC 0.942, ORG 0.846), best dev F1
+  0.946 ± 0.003, seeds 1-3; results in `baseline/README.md`; outputs in
+  `reports/baseline_v1_3/` (gitignored). Dataset v1.3 is final.
+- Demo ready (2026-12-13): the seed-1 model and demo files are outside the
+  repo in `khmerannotate_models/` on the lead's laptop (commands in
+  `reports/demo_commands.md`). `predict.py` needs pre-segmented input:
+  `tools/txt_to_jsonl.py` -> `tools/segment.py` -> `baseline/predict.py`.
+- Hugging Face: only the raw text and samples are released (tags data-v1,
+  data-v1.1, samples-v1, samples-v1.1); the v1.3 release waits for the
+  licence check. The git tags data-v1/data-v1.1 mark the raw-text releases,
+  not the labelled dataset versions.
 
 Open:
 - 2010, 2011, 2013 and 2025 have few articles (7, 11, 3, 8).

@@ -47,6 +47,23 @@ spurious, wrong type or wrong boundary), `dev_f1_per_epoch.csv` and
 `train.log`. `summary.md` gives mean ± standard deviation over the seeds.
 The epoch checkpoints are deleted after each run; `best_model/` is kept.
 
+### Results (dataset v1.3, seeds 1-3)
+
+Test set, mean ± standard deviation over seeds 1, 2 and 3:
+
+| Type | Precision | Recall | F1 | Support |
+|---|---:|---:|---:|---:|
+| PER | 0.959 ± 0.005 | 0.965 ± 0.000 | 0.962 ± 0.003 | 113 |
+| LOC | 0.928 ± 0.007 | 0.956 ± 0.011 | 0.942 ± 0.008 | 197 |
+| ORG | 0.852 ± 0.035 | 0.840 ± 0.029 | 0.846 ± 0.027 | 125 |
+| Micro average | 0.915 ± 0.013 | 0.925 ± 0.004 | 0.920 ± 0.007 | 435 |
+
+Best dev F1 (micro): 0.946 ± 0.003.
+
+Settings: xlm-roberta-base, 8 epochs, batch size 16, learning rate 3e-5,
+weight decay 0.01, warmup 10%, max length 256, early stopping patience 3,
+fp16; about 2.5 minutes of training per seed on a Kaggle T4.
+
 Quick CPU check (1 epoch on 50 training sentences):
 
 ```bash
@@ -155,15 +172,48 @@ spans properly), and 4 PNG charts (`per_entity_prf1.png`,
 
 ## 4. Tag new Khmer sentences (`predict.py`)
 
-```bash
-python baseline/predict.py \
-  --model-dir outputs/xlmr_baseline/best_model \
-  --input data/samples/pilot_tokens.jsonl \
-  --output outputs/predictions.jsonl
+`predict.py` needs text that is already split into words. It does not run the
+word segmenter. Raw Khmer text goes through three steps:
+
+```text
+my_text.txt -> tools/txt_to_jsonl.py -> tools/segment.py -> baseline/predict.py
 ```
 
-JSONL output includes extracted entity spans plus `least_confidence` and
-`mean_entropy` per sentence for Active Learning selection.
+1. Put one sentence per line in a UTF-8 text file, for example
+   `demo/my_text.txt`, and turn it into JSONL:
+
+   ```powershell
+   .venv\Scripts\python.exe tools/txt_to_jsonl.py demo/my_text.txt
+   ```
+
+   This writes `demo/my_text.jsonl`, one line per sentence:
+   `{"id": "my_text-0001", "text": "..."}`.
+
+2. Split the words with khmercut (the segmentation venv, see the main README):
+
+   ```powershell
+   $env:PYTHONUTF8 = "1"
+   .venv-seg\Scripts\python.exe tools/segment.py my_text --dir demo
+   ```
+
+   This writes `demo/my_text_tokens.jsonl`, which adds `tokens` (the words)
+   and `space_after` to each line.
+
+3. Tag the words with a trained model (a Python with `requirements-baseline.txt`):
+
+   ```powershell
+   python baseline/predict.py --model-dir outputs/xlmr_v1_3/seed_1/best_model `
+     --input demo/my_text_tokens.jsonl --output demo/my_text_tagged.jsonl
+   ```
+
+   Use `--output ....conll` for one word and its tag per line instead.
+
+`predict.py` also reads a `.txt` file whose words are already separated by
+spaces, `.conll` files, and any JSONL with a `tokens` list (and optional `id`
+or `sent_id`). JSONL output has the tags, the entity spans, and
+`least_confidence` and `mean_entropy` per sentence (for Active Learning). It
+runs on CPU and works offline (`HF_HUB_OFFLINE=1`) when `best_model/` holds
+the tokenizer files.
 
 ## Tests
 

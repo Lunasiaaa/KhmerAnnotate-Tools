@@ -1,7 +1,8 @@
 # Run the XLM-R baseline on Kaggle (dataset v1.3)
 
 This runs `xlm-roberta-base` on `data/v1.3` with 3 seeds on a free Kaggle GPU
-and gives you one zip with the results. It takes about 30 minutes in total.
+and gives you one zip with the results. A real run took about 10 minutes for
+the 3 seeds (about 2.5 minutes of training per seed on a T4).
 
 You need: a Kaggle account with a verified phone number (Kaggle needs this for
 GPU and Internet), and the file `baseline_v1_3_kaggle.zip` from the project
@@ -35,7 +36,7 @@ notebook.
 
 Either:
 
-- **Run All** (the browser tab must stay open, about 30 minutes), or
+- **Run All** (the browser tab must stay open, about 10 minutes), or
 - **Save Version > Save & Run All (Commit)**. This runs in the background;
   you can close the browser. Open the notebook later to see the result.
 
@@ -48,6 +49,21 @@ The notebook:
 4. trains and tests seeds 1, 2 and 3 (`baseline/run_seeds.py`),
 5. shows the summary table, and
 6. zips the results to `outputs_v1_3.zip` (without the 1 GB models).
+
+If **Save & Run All** stays on "Starting…" for more than 10 minutes, cancel
+it. Use **Run All** in the edit session instead, and download the results
+from `/kaggle/working` (step 4) **before** you stop the session: stopping it
+deletes `/kaggle/working`.
+
+### Keep a model for a demo
+
+The zip has no model by default. To keep one model:
+
+1. In the training cell, change `--seeds 1 2 3` to `--seeds 1`.
+2. In the last cell, set `INCLUDE_MODEL = True`.
+
+`outputs_v1_3.zip` then holds `seed_1/best_model/` (about 1 GB). Download it
+and keep it outside the repository; model files are never committed.
 
 ## 4. Download the results
 
@@ -73,4 +89,5 @@ What is in it:
 - "baseline/run_seeds.py not found": the dataset is not added as input.
 - `pip` or the model download fails: Internet is off, or the phone number is
   not verified.
-- Kaggle gives about 30 GPU hours a week; one run uses about half an hour.
+- Kaggle gives about 30 GPU hours a week; one 3-seed run uses about 10
+  minutes.
