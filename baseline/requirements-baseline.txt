@@ -1,4 +1,4 @@
-# ML dependencies for baseline/ (install on a GPU machine or Google Colab)
+# ML dependencies for baseline/ (install on a GPU machine: Kaggle, used for the reported results, or Colab)
 torch>=2.2
 transformers>=4.40
 accelerate>=0.30

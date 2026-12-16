@@ -58,13 +58,13 @@ Current plan (main labelling):
 - Workflow: 10-sentence warm-up (checked by the lead) -> main labelling in
   INCEpTION -> export -> label checker on all files -> agreement on 37-40 ->
   curation by the guideline lead -> freeze dataset v1 (80/10/10 by article)
-  -> XLM-R baseline (`baseline/`, trained on Colab).
+  -> XLM-R baseline (`baseline/`, trained on Kaggle).
 - Uncertain labels: best guess and move on; quality is checked after export.
 - Tool: INCEpTION 42.5 on the team's cloud server, reached over Tailscale
   (address shared privately in the team chat). Export format: WebAnno TSV 3
   only (CoNLL-U export has no NE labels).
-- Dates: labelling deadline Mon 7 Dec 2026; documents due Fri 11 Dec;
-  final presentation Wed 16 Dec.
+- Dates: labelling deadline Mon 7 Dec 2026; documents due Mon 21 Dec 2026;
+  final presentation week of 21 Dec (date TBC).
 
 Done:
 - VOA collector (`collector/voa_khmer_scraper.py`). The Wikipedia and ODC

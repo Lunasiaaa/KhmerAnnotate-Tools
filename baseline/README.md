@@ -99,7 +99,7 @@ This validates IOB2 sequences, splits `80/10/10` grouped by article ID
 CoNLL-2002 splits to `outputs/xlmr_baseline/splits/` (`train.conll`,
 `dev.conll`, `test.conll`).
 
-## 2. Train on a GPU (recommended: Google Colab free T4)
+## 2. Train on a GPU (recommended: Kaggle free T4 (used for the reported results); Colab also works)
 
 `xlm-roberta-base` has 278M parameters and trains in a few minutes on a T4 GPU:
 

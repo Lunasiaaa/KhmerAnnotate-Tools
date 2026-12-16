@@ -9,7 +9,7 @@ Examples (run from the repository root):
     # Validate splits and check for leakage locally (no PyTorch required)
     python baseline/train_xlmr.py --train data/curated/train.conll --dev data/curated/dev.conll --dry-run
 
-    # Fine-tune xlm-roberta-base on GPU (e.g. Google Colab T4)
+    # Fine-tune xlm-roberta-base on GPU (e.g. Kaggle T4, used for the reported results; Colab also works)
     python baseline/train_xlmr.py \\
         --train data/curated/train.conll \\
         --dev data/curated/dev.conll \\

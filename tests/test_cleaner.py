@@ -206,7 +206,7 @@ class BoilerplateTests(unittest.TestCase):
 
     def test_sign_off_lines_at_end_removed(self):
         counts = Counter()
-        text = "ប្រយោគចុងក្រោយ។\nពីទីក្រុងភ្នំពេញ\nខ្ញុំ ជន សក្តា VOA\nសម្លេង\nស.រ.អា.៕"
+        text = "ប្រយោគចុងក្រោយ។\nពីទីក្រុងភ្នំពេញ\nខ្ញុំ ពេជ្រ ចន្ទរ៉ា VOA\nសម្លេង\nស.រ.អា.៕"
         self.assertEqual(cleaner.remove_boilerplate(text, counts), "ប្រយោគចុងក្រោយ។")
         self.assertEqual(counts["sign-off"], 4)
 
@@ -240,25 +240,25 @@ class BoilerplateTests(unittest.TestCase):
 
     def test_reporter_intro_removed_at_paragraph_start(self):
         counts = Counter()
-        text = "ប្រយោគ។\nខ្ញុំ ជន សក្តា រាយការណ៍ជូនដូចតទៅ៖ ក្រសួងការបរទេសបាននិយាយ។"
+        text = "ប្រយោគ។\nខ្ញុំ ពេជ្រ ចន្ទរ៉ា រាយការណ៍ជូនដូចតទៅ៖ ក្រសួងការបរទេសបាននិយាយ។"
         self.assertEqual(
             cleaner.remove_reporter_intro(text, counts), "ប្រយោគ។\nក្រសួងការបរទេសបាននិយាយ។"
         )
         self.assertEqual(counts["reporter-intro"], 1)
 
     def test_reporter_intro_inside_sentence_kept(self):
-        text = "លោកថា ខ្ញុំ ជន សក្តា រាយការណ៍ជូនដូចតទៅ៖ ល្អ។"
+        text = "លោកថា ខ្ញុំ ពេជ្រ ចន្ទរ៉ា រាយការណ៍ជូនដូចតទៅ៖ ល្អ។"
         self.assertEqual(cleaner.remove_reporter_intro(text), text)
 
     def test_sign_off_article_end_to_end(self):
         record = {"id": "1", "text": (
-            "ប្រទេសកម្ពុជាកំពុងស្វះស្វែងរកវិធានការ\nតាមផ្លូវច្បាប់។\nខ្ញុំ\n"
-            "ជន សក្តា រាយការណ៍ជូនដូចតទៅ៖\nក្រសួងការបរទេសកម្ពុជា\nបានណែនាំកុងស៊ុល។\n"
-            "ពីទីក្រុងភ្នំពេញ\nខ្ញុំ ជន សក្តា VOA\nសម្លេង\nស.រ.អា.៕"
+            "សិស្សនៅក្នុងភូមិកំពុងរៀនសរសេរ\nអក្សរខ្មែរ។\nខ្ញុំ\n"
+            "ពេជ្រ ចន្ទរ៉ា រាយការណ៍ជូនដូចតទៅ៖\nក្រសួងការបរទេសកម្ពុជា\nបានណែនាំកុងស៊ុល។\n"
+            "ពីទីក្រុងភ្នំពេញ\nខ្ញុំ ពេជ្រ ចន្ទរ៉ា VOA\nសម្លេង\nស.រ.អា.៕"
         )}
         texts = [r["text"] for r in cleaner.sentence_records(record, "x")]
         self.assertEqual(texts, [
-            "ប្រទេសកម្ពុជាកំពុងស្វះស្វែងរកវិធានការ តាមផ្លូវច្បាប់។",
+            "សិស្សនៅក្នុងភូមិកំពុងរៀនសរសេរ អក្សរខ្មែរ។",
             "ក្រសួងការបរទេសកម្ពុជា បានណែនាំកុងស៊ុល។",
         ])
 

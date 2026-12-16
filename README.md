@@ -455,7 +455,8 @@ python checker/agreement.py exports/ann1 exports/ann2 --source data/samples/ince
 
 ### Check labels against the guideline
 
-Follows guideline v2.2. Flags PER spans that start with a title (លោក,
+Follows guideline v2.1 (the v2.2 rules added in curation, such as 4.8 and 4.9,
+are not checked by this tool). Flags PER spans that start with a title (លោក,
 ឯកឧត្តម, …), LOC spans that start with a location type word (ខេត្ត, ប្រទេស,
 …; except ទន្លេសាប and សហរដ្ឋអាមេរិក), ORG spans with an organization type
 word (ក្រសួង, គណបក្ស, …) just outside, spans with quotes or punctuation at
@@ -630,7 +631,7 @@ way, as single files or whole folders.
 # 1. Validate labels and build leak-free 80/10/10 article splits locally (no PyTorch needed)
 python baseline/train_xlmr.py --input exports/final --output-dir outputs/xlmr_baseline --dry-run
 
-# 2. Train on a GPU (e.g. Google Colab T4)
+# 2. Train on a GPU (e.g. Kaggle T4, used for the reported results; Colab also works)
 pip install -r baseline/requirements-baseline.txt
 python baseline/train_xlmr.py --input exports/final --output-dir outputs/xlmr_baseline --epochs 8 --seed 42
 
