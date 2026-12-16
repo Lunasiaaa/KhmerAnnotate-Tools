@@ -25,8 +25,9 @@ raw text      Unicode      label       QA and     XLM-R NER
 ## Data source
 
 All text comes from **VOA Khmer** (khmer.voanews.com). Text produced by VOA
-is in the public domain; credit "VOA Khmer". Stories from wire services (AP,
-Reuters, AFP) are not public domain and are skipped by the collector.
+is in the public domain (terms being verified before the public release);
+credit "VOA Khmer". Stories from wire services (AP, Reuters, AFP) are not
+public domain and are skipped by the collector.
 
 ## How we annotate
 
@@ -78,8 +79,8 @@ This split was made by hand. It is not the default split from
 4. **Label checker** on all files (`checker/label_checker.py`).
 5. **Agreement** on the double-labelled files 37–40 (`checker/agreement.py`).
 6. **Curation** of the disagreements by the guideline lead.
-7. **Freeze dataset v1**, split 80/10/10 by article.
-8. **XLM-R baseline** (`baseline/`, trained on Google Colab).
+7. **Freeze the dataset (now v1.3)**, split 80/10/10 by article.
+8. **XLM-R baseline** (`baseline/`, trained on Kaggle).
 
 When you are not sure about a label, make your best guess and move on.
 Quality is checked after export (steps 4–6).
@@ -94,8 +95,8 @@ Tailscale. The server address is shared privately in the team chat.
 | Date | What |
 |---|---|
 | Mon 7 Dec 2026 | Labelling deadline |
-| Fri 11 Dec 2026 | Documents due |
-| Wed 16 Dec 2026 | Final presentation |
+| Mon 21 Dec 2026 | Documents due (report, slides, follow-up form) |
+| Week of 21 Dec 2026 | Final presentation (date TBC) |
 
 `data/`, `reports/` and `exports/` are not committed (see `.gitignore`).
 They hold real sentences and annotations, so keep them out of Git.
@@ -454,7 +455,7 @@ python checker/agreement.py exports/ann1 exports/ann2 --source data/samples/ince
 
 ### Check labels against the guideline
 
-Follows guideline v2.1. Flags PER spans that start with a title (លោក,
+Follows guideline v2.2. Flags PER spans that start with a title (លោក,
 ឯកឧត្តម, …), LOC spans that start with a location type word (ខេត្ត, ប្រទេស,
 …; except ទន្លេសាប and សហរដ្ឋអាមេរិក), ORG spans with an organization type
 word (ក្រសួង, គណបក្ស, …) just outside, spans with quotes or punctuation at
