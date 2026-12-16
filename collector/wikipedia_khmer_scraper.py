@@ -29,7 +29,7 @@ import requests
 DUMP_URL = "https://dumps.wikimedia.org/kmwiki/latest/kmwiki-latest-pages-articles.xml.bz2"
 DEFAULT_DUMP = Path("data/raw/wikipedia_km/kmwiki-latest-pages-articles.xml.bz2")
 DEFAULT_OUT = Path("data/raw/wikipedia_km/wikipedia_km.jsonl")
-CONTACT_EMAIL = os.getenv("KHMERANNOTATE_CONTACT_EMAIL", "bornsothearith@gmail.com")
+CONTACT_EMAIL = os.getenv("KHMERANNOTATE_CONTACT_EMAIL", "khmerannotate-research@example.com")
 USER_AGENT = f"KhmerAnnotate-CADT-Capstone/1.0 (research; {CONTACT_EMAIL})"
 
 
