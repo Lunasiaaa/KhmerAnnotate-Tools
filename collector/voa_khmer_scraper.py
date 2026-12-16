@@ -32,7 +32,7 @@ from bs4 import BeautifulSoup
 BASE = "https://khmer.voanews.com"
 SITEMAP_INDEX = f"{BASE}/sitemap.xml"
 DEFAULT_OUT = Path("data/raw/voa_khmer/voa_khmer.jsonl")
-CONTACT_EMAIL = os.getenv("KHMERANNOTATE_CONTACT_EMAIL", "bornsothearith@gmail.com")
+CONTACT_EMAIL = os.getenv("KHMERANNOTATE_CONTACT_EMAIL", "khmerannotate-research@example.com")
 USER_AGENT = f"KhmerAnnotate-CADT-Capstone/1.0 (research; {CONTACT_EMAIL})"
 
 CATEGORY_PAGES = [
